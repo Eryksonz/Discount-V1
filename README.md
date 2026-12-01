@@ -60,7 +60,7 @@ A free, non-commercial, deterministic menswear price tracker for college student
 #### GitHub Actions (Standalone Crawler)
 - **Required Secrets (2):**
   1. `DATABASE_URL` — Neon pooled Postgres URL
-  2. `CRAWLER_CONTACT_EMAIL` — Contact email for `TapeAndTailorBot` `User-Agent`
+  2. `CRAWLER_CONTACT_EMAIL` — Contact email for `OfficeRackBot` `User-Agent`
 - **Optional Secrets / Variables:**
   - `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_ENDPOINT_URL_S3`, `AWS_REGION` — Archive JSON crawl summaries to Neon Object Storage
   - `RESEND_API_KEY`, `ADMIN_ALERT_EMAIL`, `ALERT_FROM_EMAIL`, `NEXT_PUBLIC_SITE_URL` — Only if enabling email drop alerts or `ALERTS_MODE=email`

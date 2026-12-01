@@ -23,8 +23,10 @@ interface ParsedRobots {
 
 const DEFAULT_RATE_LIMIT_MS = Number(process.env.CRAWLER_DEFAULT_RATE_LIMIT_MS ?? 2000);
 const CONTACT_EMAIL =
-  process.env.CRAWLER_CONTACT_EMAIL ?? "crawler@tapeandtailor.example.com";
-export const CRAWLER_USER_AGENT = `TapeAndTailorBot/0.1 (+https://tapeandtailor.example.com; contact: ${CONTACT_EMAIL})`;
+  process.env.CRAWLER_CONTACT_EMAIL ?? "crawler@officerack.example.com";
+const SITE_URL =
+  process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "") || "https://discount-v1.vercel.app";
+export const CRAWLER_USER_AGENT = `OfficeRackBot/0.1 (+${SITE_URL}; contact: ${CONTACT_EMAIL})`;
 
 /**
  * Shared compliant HTTP client for all brand adapters:
@@ -112,7 +114,8 @@ export class PoliteHttpClient {
       const val = line.slice(idx + 1).trim();
 
       if (key === "user-agent") {
-        applies = val === "*" || val.toLowerCase().includes("tapeandtailor");
+        const lower = val.toLowerCase();
+        applies = lower === "*" || lower.includes("officerack") || lower.includes("tapeandtailor");
       } else if (applies && key === "disallow" && val) {
         disallows.push(val);
       } else if (applies && key === "crawl-delay") {
