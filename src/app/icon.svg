@@ -1,5 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="10" fill="#0F1D32" />
-  <rect x="4" y="4" width="56" height="56" rx="7" fill="none" stroke="#B8924A" stroke-width="1.5" />
-  <text x="32" y="40" text-anchor="middle" font-family="Georgia, serif" font-size="24" font-weight="600" fill="#FAF8F3">T&amp;T</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" rx="12" fill="#2563EB" />
+  <rect x="4" y="4" width="56" height="56" rx="8" stroke="#93C5FD" stroke-width="1.5" />
+  <path d="M32 18.5C32 16 34.1 14 36.6 14C39.1 14 41 15.8 41 18.1C41 21 38 22.4 32 25.5V29" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round" />
+  <path d="M32 29L12.5 43.2C10.9 44.3 11.7 46.8 13.7 46.8H50.3C52.3 46.8 53.1 44.3 51.5 43.2L32 29Z" stroke="#FFFFFF" stroke-width="2.8" stroke-linejoin="round" />
+  <line x1="21" y1="46.8" x2="43" y2="46.8" stroke="#DBEAFE" stroke-width="3.2" stroke-linecap="round" />
 </svg>
