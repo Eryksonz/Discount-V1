@@ -257,10 +257,13 @@ export function parseJsonLdProductsFromHtml(
     let anyInStock = false;
     let currency = "USD";
     let variantImage: string | null = null;
+    let cheapestInStockPrice = Number.MAX_SAFE_INTEGER;
+    let cheapestInStockImage: string | null = null;
 
     for (const v of variantsRaw) {
       if (!v || typeof v !== "object") continue;
-      if (!variantImage) variantImage = extractImageUrl(v.image);
+      const vImg = extractImageUrl(v.image);
+      if (!variantImage && vImg) variantImage = vImg;
       const vColor = typeof v.color === "string" ? cleanText(v.color) : "";
       const vSize = typeof v.size === "string" ? cleanText(v.size) : "";
       if (vColor) allColors.add(vColor);
@@ -276,6 +279,10 @@ export function parseJsonLdProductsFromHtml(
           if (parsed.inStock) {
             anyInStock = true;
             inStockPrices.push(parsed.priceCents);
+            if (parsed.priceCents < cheapestInStockPrice) {
+              cheapestInStockPrice = parsed.priceCents;
+              cheapestInStockImage = vImg;
+            }
             if (vColor) inStockColors.add(vColor);
             if (vSize) inStockSizes.add(vSize);
           }
@@ -310,7 +317,7 @@ export function parseJsonLdProductsFromHtml(
     if (!externalId || seenExternalIds.has(externalId)) continue;
     seenExternalIds.add(externalId);
 
-    const imageUrl = extractImageUrl(group.image) ?? variantImage;
+    const imageUrl = cheapestInStockImage ?? extractImageUrl(group.image) ?? variantImage;
     const categoryVal =
       typeof group.category === "string" && group.category.trim()
         ? cleanText(group.category)

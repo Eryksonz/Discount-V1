@@ -26,7 +26,7 @@ export async function GET(request: Request) {
     };
 
     const { candidates } = await loadKitCandidates();
-    const kit = buildInterviewKit(candidates, { tierId, sizes });
+    const kit = buildInterviewKit(candidates, { tierId, sizes, maxItemsPerBrand: 3 });
 
     return NextResponse.json(kit);
   } catch (err) {

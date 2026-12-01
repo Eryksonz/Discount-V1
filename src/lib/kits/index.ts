@@ -231,15 +231,39 @@ export function buildInterviewKit(
       )
       .slice(0, 6);
 
-    // Also ensure distinct color families (e.g. Black vs Brown shoes/belts, Navy vs Charcoal suits) are represented in the pruned pool
+    // Ensure distinct (color, brand) pairs are represented by both highest-scoring and lowest-cost items
+    // so color-pairing & budget constraints never prune away valid Navy/Gray blazers or matching leather items.
     const byColorDiversity: PoolCandidate[] = [];
-    const seenPrimaryColor = new Set<string>();
-    for (const c of compliant.sort(
-      (a, b) => b.product.dealScore - a.product.dealScore || a.product.currentPriceCents - b.product.currentPriceCents
-    )) {
+    const seenBestColorBrand = new Set<string>();
+    const seenCheapestColorBrand = new Set<string>();
+
+    const sortedByScoreAll = [...compliant].sort(
+      (a, b) =>
+        b.product.dealScore - a.product.dealScore ||
+        a.product.currentPriceCents - b.product.currentPriceCents ||
+        a.product.id.localeCompare(b.product.id)
+    );
+    for (const c of sortedByScoreAll) {
       for (const col of c.allowedColors) {
-        if (!seenPrimaryColor.has(col)) {
-          seenPrimaryColor.add(col);
+        const key = `${col}::${c.product.brandSlug}`;
+        if (!seenBestColorBrand.has(key)) {
+          seenBestColorBrand.add(key);
+          byColorDiversity.push(c);
+        }
+      }
+    }
+
+    const sortedByPriceAll = [...compliant].sort(
+      (a, b) =>
+        a.product.currentPriceCents - b.product.currentPriceCents ||
+        b.product.dealScore - a.product.dealScore ||
+        a.product.id.localeCompare(b.product.id)
+    );
+    for (const c of sortedByPriceAll) {
+      for (const col of c.allowedColors) {
+        const key = `${col}::${c.product.brandSlug}`;
+        if (!seenCheapestColorBrand.has(key)) {
+          seenCheapestColorBrand.add(key);
           byColorDiversity.push(c);
         }
       }

@@ -40,7 +40,7 @@ export function SiteHeader({
               Deal Desk
             </Link>
             <Link href="/kits" className={linkClass("kits")}>
-              Interview Kits
+              Outfit Builder
             </Link>
             <Link href="/calendar" className={linkClass("calendar")}>
               Sale Calendar

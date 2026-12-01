@@ -25,13 +25,11 @@ function getSignalStyles(
       return {
         text: `${Math.round(pctBelowOriginal)}% off brand list`,
         className: "text-[#1D4ED8] bg-[#EFF6FF]",
-        dot: "bg-[#2563EB]",
       };
     }
     return {
       text: `Tracking (${historyDays}/${DEAL_THRESHOLDS.minHistoryDays}d)`,
       className: "text-[#64748B] bg-[#F8FAFC]",
-      dot: "bg-[#94A3B8]",
     };
   }
   switch (dealLabel) {
@@ -39,25 +37,21 @@ function getSignalStyles(
       return {
         text: "Lowest in 90 Days",
         className: "bg-[#0F2942] text-white",
-        dot: "bg-[#60A5FA]",
       };
     case "Real deal":
       return {
         text: "Real Deal",
         className: "bg-[#EFF6FF] text-[#1D4ED8]",
-        dot: "bg-[#1D4ED8]",
       };
     case "Below 90-day median":
       return {
         text: "Below 90d Median",
         className: "bg-[#F1F5F9] text-[#0F2942]",
-        dot: "bg-[#3B82F6]",
       };
     default:
       return {
         text: "Brand-Listed Only",
         className: "bg-[#FEF2F2] text-[#B91C1C]",
-        dot: "bg-[#B91C1C]",
       };
   }
 }
@@ -176,9 +170,8 @@ export function DealCard({ item }: DealCardProps) {
         <div className="space-y-1.5">
           <div className="flex flex-wrap items-center gap-2">
             <span
-              className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${signal.className}`}
+              className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${signal.className}`}
             >
-              <span className={`h-1.5 w-1.5 rounded-full ${signal.dot}`} />
               {signal.text}
             </span>
             {item.occasions[0] && (

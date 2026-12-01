@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 
 export default async function InterviewKitsPage() {
   const { candidates, source, unclassifiedCount } = await loadKitCandidates();
-  const initialKit = buildInterviewKit(candidates, { tierId: "intern" });
+  const initialKit = buildInterviewKit(candidates, { tierId: "intern", maxItemsPerBrand: 3 });
 
   const collectSizes = (cats: string[], subs?: string[]) => {
     const set = new Set<string>();
@@ -43,13 +43,13 @@ export default async function InterviewKitsPage() {
         <header className="space-y-1.5 border-b border-[#E2E8F0] pb-6">
           <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#1D4ED8]">
             <Briefcase className="w-3.5 h-3.5" />
-            Bundle Builder
+            Workwear Kits
           </div>
           <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-[#0F172A]">
-            Interview &amp; Internship Kits
+            Outfit Builder
           </h1>
           <p className="text-sm text-[#475569]">
-            Rule-based outfits built from live in-stock inventory by budget, size, and formality.
+            Complete office outfits built automatically from live in-stock deals by budget and size.
           </p>
         </header>
 

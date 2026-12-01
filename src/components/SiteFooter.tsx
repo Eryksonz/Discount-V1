@@ -35,7 +35,7 @@ export function SiteFooter() {
             <ul className="space-y-1.5 text-xs">
               <li>
                 <Link href="/kits" className="hover:text-white transition-colors">
-                  Interview &amp; Internship Kits
+                  Outfit Builder
                 </Link>
               </li>
               <li>

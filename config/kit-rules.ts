@@ -59,6 +59,7 @@ export const INTERVIEW_KIT_SLOTS: readonly KitSlotConfig[] = [
     description: "Structured navy, charcoal, gray, or black suit or blazer",
     required: true,
     categories: ["suits", "blazers-sport-coats"],
+    excludeSubcategories: ["Tuxedo"],
     sizeGroup: "jacket",
     minCandidates: 1,
   },

@@ -255,22 +255,30 @@ export function InterviewKitsClient({
                 </div>
                 <p className="text-xs text-[#64748B] mt-0.5">{entry.slot.description}</p>
               </div>
-              <span
-                className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium self-start sm:self-center ${
-                  entry.status === "filled"
-                    ? "bg-[#EFF6FF] text-[#1D4ED8]"
-                    : "bg-[#F1F5F9] text-[#64748B]"
-                }`}
-              >
-                {entry.status === "filled" ? (
-                  <>
-                    <CheckCircle2 className="w-3.5 h-3.5" />
-                    Selected ({entry.eligibleCount} eligible)
-                  </>
-                ) : (
-                  "Not enough inventory yet"
-                )}
-              </span>
+              <div className="flex items-center gap-3 self-start sm:self-center">
+                <Link
+                  href={`/?categories=${entry.slot.categories.join(",")}`}
+                  className="text-xs font-medium text-[#1D4ED8] hover:underline"
+                >
+                  Browse options →
+                </Link>
+                <span
+                  className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium ${
+                    entry.status === "filled"
+                      ? "bg-[#EFF6FF] text-[#1D4ED8]"
+                      : "bg-[#F1F5F9] text-[#64748B]"
+                  }`}
+                >
+                  {entry.status === "filled" ? (
+                    <>
+                      <CheckCircle2 className="w-3.5 h-3.5" />
+                      Selected ({entry.eligibleCount} eligible)
+                    </>
+                  ) : (
+                    "Not enough inventory yet"
+                  )}
+                </span>
+              </div>
             </div>
 
             {entry.item ? (

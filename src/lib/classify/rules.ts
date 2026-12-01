@@ -129,6 +129,7 @@ export const CATEGORY_RULES: readonly CategoryRule[] = [
     category: "suits",
     subcategory: "Tuxedo",
     pattern: /\b(tuxedo|dinner\s+suit|black[- ]tie\s+suit|dinner\s+jacket)\b/i,
+    exclude: /\b(bow\s*ties?|bowtie|ties?|shirts?|pants?|trousers?|vests?|cummerbunds?|studs?|cufflinks?|suspenders?|socks?|shoes?)\b/i,
     priority: 20,
   },
   {
