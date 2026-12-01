@@ -13,7 +13,9 @@ interface TickerTapeProps {
  * Clicking any active brand filters the feed to that retailer.
  */
 export function TickerTape({ items, selectedBrands, onToggleBrand }: TickerTapeProps) {
-  const doubled = [...items, ...items];
+  const activeItems = items.filter((b) => b.ingestionStatus === "active");
+  if (activeItems.length === 0) return null;
+  const doubled = [...activeItems, ...activeItems];
 
   return (
     <div
@@ -27,30 +29,23 @@ export function TickerTape({ items, selectedBrands, onToggleBrand }: TickerTapeP
           </span>
         </div>
         <div className="overflow-hidden flex-1">
-          <div className="ticker-track py-1.5">
+          <div
+            className="ticker-track py-1.5"
+            style={{ animationDuration: `${Math.max(48, activeItems.length * 3.5)}s` }}
+          >
             {doubled.map((stat, idx) => {
               const active = selectedBrands.includes(stat.slug);
-              const isFeedPending = stat.ingestionStatus === "feed_pending";
               return (
                 <button
                   key={`${stat.slug}-${idx}`}
                   type="button"
-                  disabled={isFeedPending}
-                  onClick={() => {
-                    if (!isFeedPending) onToggleBrand(stat.slug);
-                  }}
+                  onClick={() => onToggleBrand(stat.slug)}
                   className={`mx-1.5 inline-flex items-center gap-2 rounded-sm px-2.5 py-0.5 text-xs transition-colors border ${
-                    isFeedPending
-                      ? "bg-white/60 border-[#DBEAFE] text-[#94A3B8] cursor-not-allowed"
-                      : active
-                        ? "bg-[#2563EB] border-[#2563EB] text-white"
-                        : "bg-white border-[#BFDBFE] hover:border-[#2563EB] text-[#1E3A8A]"
+                    active
+                      ? "bg-[#2563EB] border-[#2563EB] text-white"
+                      : "bg-white border-[#BFDBFE] hover:border-[#2563EB] text-[#1E3A8A]"
                   }`}
-                  title={
-                    isFeedPending
-                      ? `${stat.name}: ${stat.statusNote ?? "Feed pending"}`
-                      : `Filter by ${stat.name} (${stat.brandCode})`
-                  }
+                  title={`Filter by ${stat.name} (${stat.brandCode})`}
                 >
                   <span
                     className={`font-semibold text-[11px] tracking-wider ${
@@ -60,11 +55,7 @@ export function TickerTape({ items, selectedBrands, onToggleBrand }: TickerTapeP
                     {stat.brandCode}
                   </span>
                   <span className="text-xs hidden sm:inline">{stat.name}</span>
-                  {isFeedPending ? (
-                    <span className="text-[10px] uppercase tracking-wider text-[#94A3B8]">
-                      Pending
-                    </span>
-                  ) : stat.avgBelowMedianPct > 0 ? (
+                  {stat.avgBelowMedianPct > 0 ? (
                     <span
                       className={`text-[11px] font-semibold tabular-nums ${
                         active ? "text-white" : "text-[#1D4ED8]"

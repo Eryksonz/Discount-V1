@@ -37,7 +37,7 @@ export default function AboutPage() {
             Builder selections come straight from price history and stock availability, never paid
             placements.
           </p>
-          <p className="text-xs text-[#0F2942] pt-2">
+          <p className="text-xs text-[#1E3A8A] pt-2">
             <strong>Independence &amp; Non-Commercial Notice:</strong> This site has no affiliate
             links and earns no revenue. Office Rack is an independent project and is not affiliated
             with, sponsored by, or endorsed by any of the brands listed.

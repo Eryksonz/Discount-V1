@@ -278,40 +278,30 @@ export function DealFeedClient({ initialData }: DealFeedClientProps) {
           Brands
         </h3>
         <div className="space-y-1.5">
-          {BRANDS.map((brand) => {
-            const isFeedPending = brand.ingestionStatus === "feed_pending";
-            const count = isFeedPending ? 0 : (data.facets.brandCounts[brand.slug] ?? 0);
-            const checked = selectedBrands.includes(brand.slug);
-            return (
-              <label
-                key={brand.slug}
-                title={isFeedPending ? brand.statusNote : undefined}
-                className={`flex items-center justify-between gap-2 text-xs py-0.5 ${
-                  isFeedPending
-                    ? "text-[#94A3B8] cursor-not-allowed"
-                    : "text-[#334155] hover:text-[#1D4ED8] cursor-pointer"
-                }`}
-              >
-                <span className="flex items-center gap-2.5 min-w-0">
-                  <input
-                    type="checkbox"
-                    disabled={isFeedPending}
-                    checked={checked}
-                    onChange={() => {
-                      if (!isFeedPending) toggleItem(selectedBrands, brand.slug, setSelectedBrands);
-                    }}
-                    className="h-3.5 w-3.5 shrink-0 accent-[#1D4ED8] disabled:opacity-40"
-                  />
-                  <span className="truncate">{brand.name}</span>
-                </span>
-                {isFeedPending ? (
-                  <span className="text-[10px] text-[#94A3B8] shrink-0">Pending</span>
-                ) : (
+          {[...BRANDS]
+            .filter((b) => b.ingestionStatus === "active")
+            .sort((a, b) => a.name.localeCompare(b.name))
+            .map((brand) => {
+              const count = data.facets.brandCounts[brand.slug] ?? 0;
+              const checked = selectedBrands.includes(brand.slug);
+              return (
+                <label
+                  key={brand.slug}
+                  className="flex items-center justify-between gap-2 text-xs py-0.5 text-[#334155] hover:text-[#1D4ED8] cursor-pointer"
+                >
+                  <span className="flex items-center gap-2.5 min-w-0">
+                    <input
+                      type="checkbox"
+                      checked={checked}
+                      onChange={() => toggleItem(selectedBrands, brand.slug, setSelectedBrands)}
+                      className="h-3.5 w-3.5 shrink-0 accent-[#1D4ED8]"
+                    />
+                    <span className="truncate">{brand.name}</span>
+                  </span>
                   <span className="text-[11px] text-[#94A3B8] tabular-nums shrink-0">{count}</span>
-                )}
-              </label>
-            );
-          })}
+                </label>
+              );
+            })}
         </div>
       </div>
 
@@ -643,18 +633,9 @@ export function DealFeedClient({ initialData }: DealFeedClientProps) {
               </>
             )}
 
-            {/* Quiet 1-line Note on Excluded Brands & Methodology */}
+            {/* Quiet Link to About */}
             <p className="mt-10 pt-5 border-t border-[#E2E8F0] text-xs text-[#64748B]">
-              Looking for Peter Millar or other brands not tracked yet?{" "}
-              <a
-                href="https://www.petermillar.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-[#1D4ED8] hover:underline"
-              >
-                Visit petermillar.com
-              </a>{" "}
-              or read how price tracking works on{" "}
+              Read more about how prices and 90-day medians are tracked on{" "}
               <Link href="/about" className="text-[#1D4ED8] hover:underline">
                 About
               </Link>
