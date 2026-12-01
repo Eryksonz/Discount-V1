@@ -44,11 +44,6 @@ export function SiteFooter() {
                 </Link>
               </li>
               <li>
-                <Link href="/students" className="hover:text-white transition-colors">
-                  Student Discounts
-                </Link>
-              </li>
-              <li>
                 <Link href="/about" className="hover:text-white transition-colors">
                   About Office Rack
                 </Link>

@@ -4,7 +4,7 @@ interface SiteHeaderProps {
   source?: "postgres" | "demo-fallback";
   isDemoData?: boolean;
   unclassifiedCount?: number;
-  activeNav?: "desk" | "kits" | "calendar" | "students" | "watchlist" | "about" | "admin";
+  activeNav?: "desk" | "kits" | "calendar" | "watchlist" | "about" | "admin";
 }
 
 export function SiteHeader({ activeNav = "desk" }: SiteHeaderProps) {
@@ -32,9 +32,6 @@ export function SiteHeader({ activeNav = "desk" }: SiteHeaderProps) {
             </Link>
             <Link href="/calendar" className={linkClass("calendar")}>
               Sale Calendar
-            </Link>
-            <Link href="/students" className={linkClass("students")}>
-              Students
             </Link>
             <Link href="/watchlist" className={linkClass("watchlist")}>
               Watchlist
