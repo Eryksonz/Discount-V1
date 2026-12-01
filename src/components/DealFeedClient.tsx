@@ -354,19 +354,19 @@ export function DealFeedClient({ initialData }: DealFeedClientProps) {
       {data.activeSaleEvents.length > 0 && (
         <div
           role="status"
-          className="w-full bg-[#2563EB] text-white border-b border-[#1D4ED8] px-4 py-2"
+          className="w-full bg-[#2563EB]/10 text-[#1E40AF] border-b border-[#2563EB]/20 px-4 py-2"
         >
           <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs">
             <div className="flex items-center gap-2.5">
-              <span className="inline-flex items-center gap-1.5 rounded-sm bg-[#1D4ED8] px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest text-[#DBEAFE]">
-                <span className="h-2 w-2 rounded-full bg-[#93C5FD] animate-pulse" />
+              <span className="inline-flex items-center gap-1.5 rounded-sm bg-[#2563EB]/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest text-[#1D4ED8]">
+                <span className="h-2 w-2 rounded-full bg-[#2563EB] animate-pulse" />
                 Sale Live
               </span>
-              <span className="font-semibold">
+              <span className="font-semibold text-[#1E3A8A]">
                 {data.activeSaleEvents.map((e) => e.name).join(" · ")}
               </span>
             </div>
-            <span className="text-[#DBEAFE]">
+            <span className="text-[#1D4ED8]/80">
               Compare prices against 90-day history, not brand list price.
             </span>
           </div>
