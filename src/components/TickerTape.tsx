@@ -67,7 +67,7 @@ export function TickerTape({ items, selectedBrands, onToggleBrand }: TickerTapeP
                   ) : stat.avgBelowMedianPct > 0 ? (
                     <span
                       className={`text-[11px] font-semibold tabular-nums ${
-                        active ? "text-white" : "text-[#15803D]"
+                        active ? "text-white" : "text-[#1D4ED8]"
                       }`}
                     >
                       -{stat.avgBelowMedianPct}%
