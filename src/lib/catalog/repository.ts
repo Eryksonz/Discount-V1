@@ -2,6 +2,8 @@ import { BRANDS, BRAND_BY_SLUG, FEED_PENDING_BRAND_SLUGS, type BrandIngestionSta
 import { getSqlClient, isDatabaseConfigured } from "@/db";
 import { generateSeedCatalog, type SeededProductRecord } from "@/db/seed-data";
 import type { ActiveBrandPromo, ActiveSaleEvent } from "@/lib/promos";
+import { parseSearchQuery } from "@/lib/search/query";
+import { computeStyleKey } from "./style-key";
 
 export interface CatalogQueryParams {
   q?: string;
@@ -71,6 +73,19 @@ export interface ProductFeedItem {
   }>;
   activePromo?: ActiveBrandPromo | null;
   activeSaleEvent?: ActiveSaleEvent | null;
+  /** Number of colorway/variant listings collapsed into this canonical style */
+  colorVariantCount?: number;
+  /** Sibling colorway variants in the same style group (populated on /p/[slug]) */
+  siblingVariants?: Array<{
+    id: string;
+    slug: string;
+    name: string;
+    imageUrl: string | null;
+    currentPriceCents: number;
+    originalPriceCents: number;
+    inStock: boolean;
+    colors: string[];
+  }>;
 }
 
 export interface BrandCodeStat {
@@ -96,6 +111,7 @@ export interface CatalogFeedResponse {
   page: number;
   pageSize: number;
   queryDurationMs?: number;
+  searchInterpretation?: string | null;
   activeSaleEvents: ActiveSaleEvent[];
   activePromosByBrand: Record<string, ActiveBrandPromo>;
   items: ProductFeedItem[];
@@ -159,18 +175,35 @@ function trigramSimilarity(a: string, b: string): number {
 }
 
 function matchesSearchFallback(item: SeededProductRecord, query: string): boolean {
-  const q = query.trim().toLowerCase();
-  if (!q) return true;
-  const corpus = `${item.name} ${item.brandName} ${item.brandCode} ${item.subcategory ?? ""} ${item.category ?? ""} ${item.colors.join(" ")}`.toLowerCase();
-  const tokens = q.split(/\s+/).filter(Boolean);
-  if (tokens.every((token) => corpus.includes(token))) return true;
-  const words = corpus.split(/\s+/);
-  return tokens.every(
-    (token) =>
-      corpus.includes(token) ||
-      words.some((w) => trigramSimilarity(token, w) >= 0.34) ||
-      trigramSimilarity(q, item.name) >= 0.24
-  );
+  const parsed = parseSearchQuery(query);
+  if (!parsed.raw) return true;
+  if (
+    parsed.matchedBrandSlugs.length > 0 &&
+    !parsed.matchedBrandSlugs.includes(item.brandSlug)
+  ) {
+    return false;
+  }
+  const normCorpus = `${item.name} ${item.brandName} ${item.brandCode} ${item.subcategory ?? ""} ${item.category ?? ""} ${item.colors.join(" ")}`
+    .toLowerCase()
+    .replace(/[-_]+/g, " ")
+    .replace(/\s+/g, " ");
+  const words = normCorpus.split(/\s+/);
+
+  return parsed.termGroups.every((group) => {
+    if (group.categorySlugs.length > 0 && item.category && group.categorySlugs.includes(item.category)) {
+      return true;
+    }
+    if (group.patterns.some((pat) => normCorpus.includes(pat))) {
+      return true;
+    }
+    if (group.fuzzyToken) {
+      return (
+        words.some((w) => trigramSimilarity(group.fuzzyToken!, w) >= 0.34) ||
+        trigramSimilarity(group.fuzzyToken, item.name) >= 0.24
+      );
+    }
+    return false;
+  });
 }
 
 function toFeedItem(item: SeededProductRecord): ProductFeedItem {
@@ -275,6 +308,10 @@ function mapPgProductRow(
     sparkline: snapMap.get(String(row.id)) ?? [],
     activePromo: promosByBrand[brandSlug] ?? null,
     activeSaleEvent: matchingSale,
+    colorVariantCount:
+      row.color_variant_count !== undefined && row.color_variant_count !== null
+        ? Number(row.color_variant_count)
+        : 1,
   };
 }
 
@@ -298,6 +335,7 @@ export async function queryCatalogFeed(
   if (sql) {
     try {
       const q = params.q?.trim() ?? "";
+      const parsedQuery = q ? parseSearchQuery(q) : null;
       const feedPendingList = Array.from(FEED_PENDING_BRAND_SLUGS);
       const whereClauses: string[] = [`p.classification_status IN ('classified', 'manual')`];
       const bindValues: unknown[] = [];
@@ -312,15 +350,49 @@ export async function queryCatalogFeed(
         whereClauses.push(`NOT (p.brand_slug = ANY(${pendingRef}::text[]))`);
       }
 
-      let searchRankExpr = "0";
-      if (q) {
-        const qParam = pushParam(q);
-        const likeParam = pushParam(`%${q}%`);
-        whereClauses.push(
-          `(p.search_vector @@ websearch_to_tsquery('english', ${qParam}) OR similarity(p.name, ${qParam}) > 0.2 OR p.brand_slug ILIKE ${likeParam})`
-        );
-        searchRankExpr = `(ts_rank(p.search_vector, websearch_to_tsquery('english', ${qParam})) * 2.0 + similarity(p.name, ${qParam}))`;
+      const normTitleExpr = `regexp_replace(lower(p.name), '[-_]+', ' ', 'g')`;
+      const normCorpusExpr = `regexp_replace(lower(p.name || ' ' || COALESCE(p.subcategory, '') || ' ' || COALESCE(p.category, '') || ' ' || COALESCE(p.raw_breadcrumb, '') || ' ' || COALESCE(p.colors::text, '')), '[-_]+', ' ', 'g')`;
+
+      const rankParts: string[] = [];
+      if (parsedQuery && parsedQuery.raw) {
+        if (parsedQuery.matchedBrandSlugs.length > 0) {
+          const brandRef = pushParam(parsedQuery.matchedBrandSlugs);
+          whereClauses.push(`p.brand_slug = ANY(${brandRef}::text[])`);
+          rankParts.push("3.0");
+        }
+
+        for (const group of parsedQuery.termGroups) {
+          const groupOr: string[] = [];
+          const titleBoostOr: string[] = [];
+
+          for (const pat of group.patterns) {
+            const patLike = pushParam(`%${pat}%`);
+            groupOr.push(`${normCorpusExpr} LIKE ${patLike}`);
+            titleBoostOr.push(`${normTitleExpr} LIKE ${patLike}`);
+          }
+
+          if (group.categorySlugs.length > 0) {
+            const catRef = pushParam(group.categorySlugs);
+            groupOr.push(`p.category = ANY(${catRef}::text[])`);
+            rankParts.push(`CASE WHEN p.category = ANY(${catRef}::text[]) THEN 2.0 ELSE 0 END`);
+          }
+
+          if (group.fuzzyToken) {
+            const tokRef = pushParam(group.fuzzyToken);
+            groupOr.push(`word_similarity(${tokRef}, ${normTitleExpr}) >= 0.55`);
+            rankParts.push(`(word_similarity(${tokRef}, ${normTitleExpr}) * 2.5)`);
+          }
+
+          if (titleBoostOr.length > 0) {
+            rankParts.push(`CASE WHEN (${titleBoostOr.join(" OR ")}) THEN 5.0 ELSE 0 END`);
+          }
+
+          if (groupOr.length > 0) {
+            whereClauses.push(`(${groupOr.join(" OR ")})`);
+          }
+        }
       }
+      const searchRankExpr = rankParts.length > 0 ? `(${rankParts.join(" + ")})` : "0";
 
       if (params.brands && params.brands.length > 0) {
         const pRef = pushParam(params.brands);
@@ -378,7 +450,7 @@ export async function queryCatalogFeed(
       let orderBySql = `p.deal_score DESC, p.pct_below_median DESC, p.id ASC`;
       switch (params.sort) {
         case "discount_desc":
-          orderBySql = `p.pct_below_median DESC, p.deal_score DESC, p.id ASC`;
+          orderBySql = `p.pct_below_median DESC, p.pct_below_original DESC, p.deal_score DESC, p.id ASC`;
           break;
         case "price_asc":
           orderBySql = `p.current_price_cents ASC, p.deal_score DESC, p.id ASC`;
@@ -392,15 +464,15 @@ export async function queryCatalogFeed(
         case "score_desc":
         default:
           orderBySql = q
-            ? `${searchRankExpr} DESC, p.deal_score DESC, p.pct_below_median DESC`
-            : `p.deal_score DESC, p.pct_below_median DESC, p.id ASC`;
+            ? `p._search_rank DESC, p.deal_score DESC, p.pct_below_median DESC, p.pct_below_original DESC`
+            : `p.deal_score DESC, p.pct_below_median DESC, p.pct_below_original DESC, p.id ASC`;
           break;
       }
 
       const limitRef = `$${bindValues.length + 1}`;
       const offsetRef = `$${bindValues.length + 2}`;
 
-      // Run paginated page query, filtered total count, market aggregates, active promos, and active sale events in parallel
+      // Run deduplicated paginated page query, deduplicated total count, market aggregates, active promos, and active sale events in parallel
       const [
         pageRows,
         countRows,
@@ -412,35 +484,109 @@ export async function queryCatalogFeed(
         saleEventRows,
       ] = await Promise.all([
         sql.unsafe(
-          `SELECT p.* FROM products p WHERE ${whereSql} ORDER BY ${orderBySql} LIMIT ${limitRef} OFFSET ${offsetRef}`,
+          `WITH matched AS (
+             SELECT
+               p.*,
+               COALESCE(NULLIF(p.style_key, ''), lower(trim(p.name))) AS _style_key,
+               (${searchRankExpr})::double precision AS _search_rank
+             FROM products p
+             WHERE ${whereSql}
+           ),
+           deduped AS (
+             SELECT
+               m.*,
+               COUNT(*) OVER (PARTITION BY m.brand_slug, m._style_key)::int AS color_variant_count,
+               ROW_NUMBER() OVER (
+                 PARTITION BY m.brand_slug, m._style_key
+                 ORDER BY
+                   m._search_rank DESC,
+                   m.in_stock DESC,
+                   (m.original_price_cents > m.current_price_cents) DESC,
+                   m.deal_score DESC,
+                   m.pct_below_median DESC,
+                   m.pct_below_original DESC,
+                   (m.image_url IS NOT NULL) DESC,
+                   m.id ASC
+               ) AS _style_rn
+             FROM matched m
+           )
+           SELECT p.*
+           FROM deduped p
+           WHERE p._style_rn = 1
+           ORDER BY ${orderBySql}
+           LIMIT ${limitRef} OFFSET ${offsetRef}`,
           [...bindValues, pageSize, offset] as never[]
         ),
         sql.unsafe(
-          `SELECT count(*)::int AS total FROM products p WHERE ${whereSql}`,
+          `SELECT count(DISTINCT (p.brand_slug, COALESCE(NULLIF(p.style_key, ''), lower(trim(p.name)))))::int AS total
+           FROM products p
+           WHERE ${whereSql}`,
           bindValues as never[]
         ),
         sql`
+          WITH deduped AS (
+            SELECT DISTINCT ON (brand_slug, COALESCE(NULLIF(style_key, ''), lower(trim(name))))
+              classification_status,
+              data_source,
+              original_price_cents,
+              current_price_cents,
+              last_price_change_cents,
+              deal_label,
+              pct_below_median,
+              last_checked_at
+            FROM products
+            WHERE classification_status IN ('classified', 'manual')
+            ORDER BY
+              brand_slug,
+              COALESCE(NULLIF(style_key, ''), lower(trim(name))),
+              in_stock DESC,
+              (original_price_cents > current_price_cents) DESC,
+              deal_score DESC,
+              pct_below_median DESC,
+              pct_below_original DESC,
+              (image_url IS NOT NULL) DESC,
+              id ASC
+          )
           SELECT
-            count(*) FILTER (WHERE classification_status IN ('classified', 'manual'))::int AS total_catalog,
-            count(*) FILTER (WHERE classification_status = 'unclassified')::int AS unclassified_count,
-            count(*) FILTER (WHERE classification_status IN ('classified', 'manual') AND data_source = 'crawler')::int AS live_count,
-            count(*) FILTER (WHERE classification_status IN ('classified', 'manual') AND data_source = 'demo')::int AS demo_count,
-            count(*) FILTER (WHERE classification_status IN ('classified', 'manual') AND original_price_cents > current_price_cents)::int AS on_sale_count,
-            count(*) FILTER (WHERE classification_status IN ('classified', 'manual') AND last_price_change_cents < 0)::int AS price_dropped_count,
-            count(*) FILTER (WHERE classification_status IN ('classified', 'manual') AND deal_label IN ('Lowest in 90 days', 'Real deal'))::int AS verified_deals,
-            count(*) FILTER (WHERE classification_status IN ('classified', 'manual') AND deal_label = 'Lowest in 90 days')::int AS lowest_90d,
-            count(*) FILTER (WHERE classification_status IN ('classified', 'manual') AND deal_label = 'Real deal')::int AS real_deal_count,
+            count(*)::int AS total_catalog,
+            (SELECT count(*)::int FROM products WHERE classification_status = 'unclassified') AS unclassified_count,
+            count(*) FILTER (WHERE data_source = 'crawler')::int AS live_count,
+            count(*) FILTER (WHERE data_source = 'demo')::int AS demo_count,
+            count(*) FILTER (WHERE original_price_cents > current_price_cents)::int AS on_sale_count,
+            count(*) FILTER (WHERE last_price_change_cents < 0)::int AS price_dropped_count,
+            count(*) FILTER (WHERE deal_label IN ('Lowest in 90 days', 'Real deal'))::int AS verified_deals,
+            count(*) FILTER (WHERE deal_label = 'Lowest in 90 days')::int AS lowest_90d,
+            count(*) FILTER (WHERE deal_label = 'Real deal')::int AS real_deal_count,
             COALESCE(
               ROUND(
                 percentile_cont(0.5) WITHIN GROUP (ORDER BY pct_below_median)
-                FILTER (WHERE classification_status IN ('classified', 'manual') AND deal_label IN ('Lowest in 90 days', 'Real deal') AND pct_below_median > 0)
+                FILTER (WHERE deal_label IN ('Lowest in 90 days', 'Real deal') AND pct_below_median > 0)
               ),
               0
             )::int AS med_savings,
             MAX(last_checked_at) AS last_checked_at
-          FROM products
+          FROM deduped
         `,
         sql`
+          WITH deduped AS (
+            SELECT DISTINCT ON (brand_slug, COALESCE(NULLIF(style_key, ''), lower(trim(name))))
+              brand_slug,
+              deal_label,
+              pct_below_median,
+              deal_score
+            FROM products
+            WHERE classification_status IN ('classified', 'manual')
+            ORDER BY
+              brand_slug,
+              COALESCE(NULLIF(style_key, ''), lower(trim(name))),
+              in_stock DESC,
+              (original_price_cents > current_price_cents) DESC,
+              deal_score DESC,
+              pct_below_median DESC,
+              pct_below_original DESC,
+              (image_url IS NOT NULL) DESC,
+              id ASC
+          )
           SELECT
             brand_slug,
             count(*)::int AS total_count,
@@ -450,14 +596,28 @@ export async function queryCatalogFeed(
               0
             )::int AS avg_below_median,
             COALESCE(MAX(deal_score), 0)::int AS top_score
-          FROM products
-          WHERE classification_status IN ('classified', 'manual')
+          FROM deduped
           GROUP BY brand_slug
         `,
         sql`
+          WITH deduped AS (
+            SELECT DISTINCT ON (brand_slug, COALESCE(NULLIF(style_key, ''), lower(trim(name))))
+              category
+            FROM products
+            WHERE classification_status IN ('classified', 'manual') AND category IS NOT NULL
+            ORDER BY
+              brand_slug,
+              COALESCE(NULLIF(style_key, ''), lower(trim(name))),
+              in_stock DESC,
+              (original_price_cents > current_price_cents) DESC,
+              deal_score DESC,
+              pct_below_median DESC,
+              pct_below_original DESC,
+              (image_url IS NOT NULL) DESC,
+              id ASC
+          )
           SELECT category, count(*)::int AS cnt
-          FROM products
-          WHERE classification_status IN ('classified', 'manual') AND category IS NOT NULL
+          FROM deduped
           GROUP BY category
         `,
         sql`
@@ -586,6 +746,7 @@ export async function queryCatalogFeed(
         page,
         pageSize,
         queryDurationMs: Date.now() - t0,
+        searchInterpretation: parsedQuery?.interpretation ?? null,
         activeSaleEvents,
         activePromosByBrand,
         items,
@@ -627,6 +788,7 @@ export async function queryCatalogFeed(
     .map(toFeedItem);
   const unclassifiedCount = allRaw.filter((i) => i.classificationStatus === "unclassified").length;
 
+  const parsedFallbackQuery = params.q?.trim() ? parseSearchQuery(params.q) : null;
   let filtered = classified;
   if (params.q?.trim()) {
     const q = params.q.trim().toLowerCase();
@@ -696,6 +858,22 @@ export async function queryCatalogFeed(
     }
   });
 
+  // Deduplicate demo-fallback results by canonical style key (keep highest-ranked variant)
+  const dedupedFiltered: ProductFeedItem[] = [];
+  const styleCounts = new Map<string, number>();
+  for (const item of filtered) {
+    const key = `${item.brandSlug}::${computeStyleKey(item.name)}`;
+    styleCounts.set(key, (styleCounts.get(key) ?? 0) + 1);
+  }
+  const seenStyles = new Set<string>();
+  for (const item of filtered) {
+    const key = `${item.brandSlug}::${computeStyleKey(item.name)}`;
+    if (seenStyles.has(key)) continue;
+    seenStyles.add(key);
+    dedupedFiltered.push({ ...item, colorVariantCount: styleCounts.get(key) ?? 1 });
+  }
+  filtered = dedupedFiltered;
+
   const onSale = classified.filter((i) => i.originalPriceCents > i.currentPriceCents);
   const priceDropped = classified.filter((i) => i.lastPriceChangeCents < 0);
   const verified = classified.filter(
@@ -723,6 +901,7 @@ export async function queryCatalogFeed(
     page,
     pageSize,
     queryDurationMs: Date.now() - t0,
+    searchInterpretation: parsedFallbackQuery?.interpretation ?? null,
     activeSaleEvents: [],
     activePromosByBrand: {},
     items: filtered.slice(offset, offset + pageSize),
@@ -765,7 +944,9 @@ export async function getProductDetailBySlug(slug: string): Promise<ProductFeedI
     if (!rows[0]) return null;
     const row = rows[0];
     if (FEED_PENDING_BRAND_SLUGS.has(String(row.brand_slug))) return null;
-    const [snaps, promos, events] = await Promise.all([
+    const effectiveStyleKey =
+      (row.style_key ? String(row.style_key) : null) || computeStyleKey(String(row.name));
+    const [snaps, promos, events, variantRows] = await Promise.all([
       sql`
         SELECT product_id, price_cents, original_price_cents, compare_at_gap_pct, in_stock, captured_at
         FROM price_snapshots
@@ -785,6 +966,16 @@ export async function getProductDetailBySlug(slug: string): Promise<ProductFeedI
         WHERE (brand_slug IS NULL OR brand_slug = ${String(row.brand_slug)})
           AND starts_at <= NOW() AND ends_at >= NOW()
         ORDER BY starts_at DESC
+      `,
+      sql`
+        SELECT id, slug, name, image_url, current_price_cents, original_price_cents, in_stock, colors
+        FROM products
+        WHERE brand_slug = ${String(row.brand_slug)}
+          AND COALESCE(NULLIF(style_key, ''), lower(trim(name))) = ${effectiveStyleKey}
+          AND id <> ${String(row.id)}
+          AND classification_status IN ('classified', 'manual')
+        ORDER BY in_stock DESC, current_price_cents ASC, id ASC
+        LIMIT 24
       `,
     ]);
 
@@ -832,7 +1023,19 @@ export async function getProductDetailBySlug(slug: string): Promise<ProductFeedI
       typicalDiscountNote: String(ev.typical_discount_note ?? ""),
     }));
 
-    return mapPgProductRow(row, snapMap, promosByBrand, activeEvents);
+    const mapped = mapPgProductRow(row, snapMap, promosByBrand, activeEvents);
+    mapped.colorVariantCount = 1 + variantRows.length;
+    mapped.siblingVariants = variantRows.map((v) => ({
+      id: String(v.id),
+      slug: String(v.slug),
+      name: String(v.name),
+      imageUrl: v.image_url ? String(v.image_url) : null,
+      currentPriceCents: Number(v.current_price_cents),
+      originalPriceCents: Number(v.original_price_cents),
+      inStock: Boolean(v.in_stock),
+      colors: Array.isArray(v.colors) ? (v.colors as string[]) : [],
+    }));
+    return mapped;
   }
 
   assertDemoFallbackAllowed("DATABASE_URL required for /p/[slug]");

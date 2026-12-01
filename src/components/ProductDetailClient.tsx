@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { ArrowUpRight, Bookmark, CheckCircle2, Tag } from "lucide-react";
 import type { AlertsMode } from "@config/app";
 import { DEAL_THRESHOLDS } from "@config/deal-thresholds";
@@ -296,6 +297,53 @@ export function ProductDetailClient({
           </div>
         </div>
       </div>
+
+      {/* Other Colorways of the Same Style */}
+      {product.siblingVariants && product.siblingVariants.length > 0 && (
+        <section className="space-y-3 border-t border-[#E2E8F0] pt-6">
+          <h2 className="font-serif text-lg font-semibold text-[#0F172A]">
+            Other Colors &amp; Finishes ({product.siblingVariants.length})
+          </h2>
+          <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-3">
+            {product.siblingVariants.map((variant) => (
+              <Link
+                key={variant.id}
+                href={`/p/${variant.slug}`}
+                className="group border border-[#E2E8F0] hover:border-[#2563EB] rounded-sm p-2 bg-white transition-colors flex flex-col gap-1.5"
+              >
+                <div className="relative h-20 w-full bg-[#F8FAFC] overflow-hidden">
+                  {variant.imageUrl ? (
+                    <Image
+                      src={variant.imageUrl}
+                      alt={variant.name}
+                      fill
+                      sizes="140px"
+                      className="object-contain object-center p-1"
+                    />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center text-[10px] text-[#94A3B8]">
+                      No image
+                    </div>
+                  )}
+                </div>
+                <div className="text-xs font-medium text-[#0F172A] group-hover:text-[#1D4ED8] truncate" title={variant.name}>
+                  {variant.colors[0] ?? variant.name}
+                </div>
+                <div className="flex items-baseline gap-1.5 text-xs tabular-nums">
+                  <span className="font-semibold text-[#0F172A]">
+                    {formatCurrency(variant.currentPriceCents, product.currency)}
+                  </span>
+                  {variant.originalPriceCents > variant.currentPriceCents && (
+                    <span className="text-[10px] text-[#94A3B8] line-through">
+                      {formatCurrency(variant.originalPriceCents, product.currency)}
+                    </span>
+                  )}
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Price Chart */}
       <PriceHistoryChart

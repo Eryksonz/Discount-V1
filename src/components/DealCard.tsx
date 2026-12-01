@@ -6,7 +6,7 @@ import { ArrowUpRight, Bookmark, Tag } from "lucide-react";
 import { DEAL_THRESHOLDS } from "@config/deal-thresholds";
 import type { ProductFeedItem } from "@/lib/catalog/repository";
 import { computeEstimatedPriceAfterPromo, formatPromoLine } from "@/lib/promos";
-import { formatCurrency, formatRelativeTime, formatSignedPct } from "@/lib/utils";
+import { formatCurrency, formatSignedPct } from "@/lib/utils";
 import { useWatchlist } from "@/lib/watchlist";
 import { PriceSparkline } from "./PriceSparkline";
 import { GarmentEditorialVisual } from "./GarmentEditorialVisual";
@@ -37,12 +37,12 @@ function getDiscountBadge(
   pctBelowOriginal: number,
   pctBelowMedian: number
 ): { text: string; className: string } | null {
+  const roundedListPct = Math.round(pctBelowOriginal);
   if (historyDays < DEAL_THRESHOLDS.minHistoryDays) {
-    if (pctBelowOriginal >= 5) {
-      const pct = Math.round(pctBelowOriginal);
+    if (roundedListPct >= 1) {
       return {
-        text: `${pct}% off list`,
-        className: getDiscountBlueClasses(pct),
+        text: `${roundedListPct}% off list`,
+        className: getDiscountBlueClasses(roundedListPct),
       };
     }
     return null;
@@ -64,10 +64,10 @@ function getDiscountBadge(
         className: getDiscountBlueClasses(Math.max(pctBelowMedian, 10)),
       };
     default:
-      return pctBelowOriginal >= 10
+      return roundedListPct >= 1
         ? {
-            text: `${Math.round(pctBelowOriginal)}% off list`,
-            className: getDiscountBlueClasses(Math.round(pctBelowOriginal)),
+            text: `${roundedListPct}% off list`,
+            className: getDiscountBlueClasses(roundedListPct),
           }
         : null;
   }
@@ -79,10 +79,16 @@ export function DealCard({ item }: DealCardProps) {
   const saved = isSaved(item.id);
 
   const isBuildingHistory = item.historyDays < DEAL_THRESHOLDS.minHistoryDays;
+  const effectivePctBelowOriginal =
+    item.pctBelowOriginal > 0
+      ? item.pctBelowOriginal
+      : item.originalPriceCents > item.currentPriceCents && item.originalPriceCents > 0
+        ? ((item.originalPriceCents - item.currentPriceCents) / item.originalPriceCents) * 100
+        : 0;
   const badge = getDiscountBadge(
     item.dealLabel,
     item.historyDays,
-    item.pctBelowOriginal,
+    effectivePctBelowOriginal,
     item.pctBelowMedian
   );
   const hasGenuineMedianDiscount = !isBuildingHistory && item.pctBelowMedian > 0;
@@ -208,6 +214,9 @@ export function DealCard({ item }: DealCardProps) {
             {item.inStock
               ? `${item.sizes.length} size${item.sizes.length === 1 ? "" : "s"}`
               : "Sold out"}
+            {item.colorVariantCount && item.colorVariantCount > 1
+              ? ` · ${item.colorVariantCount} colors`
+              : ""}
           </span>
         </div>
 
@@ -236,32 +245,24 @@ export function DealCard({ item }: DealCardProps) {
         )}
       </div>
 
-      {/* Quiet Editorial Footer */}
+      {/* Clean Card Footer */}
       <div className="pt-2 flex items-center justify-between gap-2 text-xs">
-        <span
-          className="text-[#94A3B8]"
-          title={`Last checked ${new Date(item.lastCheckedAt).toLocaleString()}`}
+        <Link
+          href={`/p/${item.slug}`}
+          className="font-medium text-[#475569] hover:text-[#1D4ED8] transition-colors"
         >
-          Checked {formatRelativeTime(item.lastCheckedAt)}
-        </span>
+          Price History
+        </Link>
 
-        <div className="flex items-center gap-3">
-          <Link
-            href={`/p/${item.slug}`}
-            className="font-medium text-[#475569] hover:text-[#1D4ED8] transition-colors"
-          >
-            Price History
-          </Link>
-          <a
-            href={`/go/${item.id}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 rounded-sm border border-[#94A3B8] bg-white hover:border-[#2563EB] hover:bg-[#EFF6FF]/60 hover:text-[#1D4ED8] px-3 py-1 text-xs font-semibold text-[#0F172A] transition-colors"
-          >
-            <span>Shop</span>
-            <ArrowUpRight className="w-3.5 h-3.5" />
-          </a>
-        </div>
+        <a
+          href={`/go/${item.id}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-1 rounded-sm border border-[#94A3B8] bg-white hover:border-[#2563EB] hover:bg-[#EFF6FF]/60 hover:text-[#1D4ED8] px-3 py-1 text-xs font-semibold text-[#0F172A] transition-colors"
+        >
+          <span>Shop</span>
+          <ArrowUpRight className="w-3.5 h-3.5" />
+        </a>
       </div>
     </article>
   );

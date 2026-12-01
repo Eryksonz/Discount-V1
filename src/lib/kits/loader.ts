@@ -9,6 +9,8 @@ const KIT_CATEGORIES = [
   "chinos-dress-pants",
   "performance-trousers",
   "quarter-zips-pullovers",
+  "polos",
+  "ties-pocket-squares",
   "shoes-belts",
 ];
 
@@ -25,7 +27,7 @@ export async function loadKitCandidates(): Promise<{
   const pendingSlugs = Array.from(FEED_PENDING_BRAND_SLUGS);
   const [rows, countRows] = await Promise.all([
     sql`
-      SELECT
+      SELECT DISTINCT ON (brand_slug, COALESCE(NULLIF(style_key, ''), lower(trim(name))))
         id, slug, brand_slug, name, category, subcategory,
         current_price_cents, original_price_cents, median_90d_cents,
         pct_below_median, deal_score, deal_label, in_stock,
@@ -35,7 +37,13 @@ export async function loadKitCandidates(): Promise<{
         AND in_stock = TRUE
         AND category = ANY(${KIT_CATEGORIES}::text[])
         AND NOT (brand_slug = ANY(${pendingSlugs}::text[]))
-      ORDER BY deal_score DESC, current_price_cents ASC
+      ORDER BY
+        brand_slug,
+        COALESCE(NULLIF(style_key, ''), lower(trim(name))),
+        (original_price_cents > current_price_cents) DESC,
+        deal_score DESC,
+        current_price_cents ASC,
+        id ASC
     `,
     sql`
       SELECT count(*) FILTER (WHERE classification_status = 'unclassified')::int AS cnt

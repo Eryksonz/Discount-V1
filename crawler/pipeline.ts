@@ -4,6 +4,7 @@ import postgres from "postgres";
 import { BRAND_BY_SLUG, validateAndBuildOutboundUrl } from "@config/brands";
 import { SANITY_CHECK_LIMITS } from "@config/deal-thresholds";
 import * as schema from "@/db/schema";
+import { computeStyleKey } from "@/lib/catalog/style-key";
 import { classifyProduct, type CustomRuleDefinition } from "@/lib/classify";
 import { evaluateProductDeal, validatePriceUpdate, type PriceSnapshotPoint } from "@/lib/deals";
 import { uploadCrawlReport } from "@/lib/neon/storage";
@@ -485,6 +486,7 @@ export async function runBrandCrawl(params: {
         externalId: raw.externalId,
         slug,
         name: raw.name,
+        styleKey: computeStyleKey(raw.name),
         rawBreadcrumb: raw.rawBreadcrumb,
         dataSource: "crawler",
         category: finalCategory,
@@ -531,6 +533,7 @@ export async function runBrandCrawl(params: {
           target: schema.products.id,
           set: {
             name: drizzleSql`excluded.name`,
+            styleKey: drizzleSql`excluded.style_key`,
             rawBreadcrumb: drizzleSql`excluded.raw_breadcrumb`,
             dataSource: drizzleSql`excluded.data_source`,
             category: drizzleSql`excluded.category`,

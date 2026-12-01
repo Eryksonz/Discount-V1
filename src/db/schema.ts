@@ -51,6 +51,7 @@ export const products = pgTable(
     externalId: text("external_id").notNull(),
     slug: text("slug").notNull().unique(),
     name: text("name").notNull(),
+    styleKey: text("style_key"),
     rawBreadcrumb: text("raw_breadcrumb").notNull().default(""),
     /** Distinguishes simulated seed items ('demo') from live crawled items ('crawler') */
     dataSource: text("data_source").notNull().default("crawler"),
@@ -101,6 +102,7 @@ export const products = pgTable(
   (table) => [
     uniqueIndex("products_brand_external_idx").on(table.brandId, table.externalId),
     index("products_brand_slug_idx").on(table.brandSlug),
+    index("products_brand_style_key_idx").on(table.brandSlug, table.styleKey),
     index("products_category_idx").on(table.category),
     index("products_deal_score_idx").on(table.dealScore),
     index("products_deal_label_idx").on(table.dealLabel),

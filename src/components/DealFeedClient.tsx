@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import Link from "next/link";
 import { Search, SlidersHorizontal, X, RotateCcw, AlertTriangle } from "lucide-react";
 import { BRANDS } from "@config/brands";
 import { OCCASIONS, PRODUCT_CATEGORIES } from "@config/categories";
@@ -164,7 +163,11 @@ export function DealFeedClient({ initialData }: DealFeedClientProps) {
       </div>
 
       {/* Price & Discount */}
-      <div className="grid grid-cols-2 gap-2.5 pt-5 border-t border-[#E2E8F0]">
+      <div
+        className={`grid ${
+          data.marketStats.verifiedDealsCount > 0 ? "grid-cols-2" : "grid-cols-1"
+        } gap-2.5 pt-5 border-t border-[#E2E8F0]`}
+      >
         <div>
           <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#64748B] mb-1">
             Max Price ($)
@@ -182,25 +185,27 @@ export function DealFeedClient({ initialData }: DealFeedClientProps) {
             className="w-full rounded-sm border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-xs text-[#0F172A] tabular-nums focus:border-[#1D4ED8] focus:outline-none"
           />
         </div>
-        <div>
-          <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#64748B] mb-1">
-            Min % Off Med.
-          </label>
-          <select
-            value={minDiscount}
-            onChange={(e) => {
-              setPage(1);
-              setMinDiscount(e.target.value);
-            }}
-            className="w-full rounded-sm border border-[#CBD5E1] bg-white px-2 py-1.5 text-xs text-[#0F172A] focus:border-[#1D4ED8] focus:outline-none"
-          >
-            <option value="">Any</option>
-            <option value="10">10%+ below</option>
-            <option value="15">15%+ below</option>
-            <option value="25">25%+ below</option>
-            <option value="35">35%+ below</option>
-          </select>
-        </div>
+        {data.marketStats.verifiedDealsCount > 0 && (
+          <div>
+            <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#64748B] mb-1">
+              Min % Off Med.
+            </label>
+            <select
+              value={minDiscount}
+              onChange={(e) => {
+                setPage(1);
+                setMinDiscount(e.target.value);
+              }}
+              className="w-full rounded-sm border border-[#CBD5E1] bg-white px-2 py-1.5 text-xs text-[#0F172A] focus:border-[#1D4ED8] focus:outline-none"
+            >
+              <option value="">Any</option>
+              <option value="10">10%+ below</option>
+              <option value="15">15%+ below</option>
+              <option value="25">25%+ below</option>
+              <option value="35">35%+ below</option>
+            </select>
+          </div>
+        )}
       </div>
 
       {/* Size + Stock */}
@@ -356,60 +361,16 @@ export function DealFeedClient({ initialData }: DealFeedClientProps) {
                 {data.activeSaleEvents.map((e) => e.name).join(" · ")}
               </span>
             </div>
-            <span className="text-[#1D4ED8]/80">
-              Compare prices against 90-day history, not brand list price.
+            <span className="text-[#1D4ED8]/80 tabular-nums">
+              {data.marketStats.onSaleCount.toLocaleString()} styles on sale
             </span>
           </div>
         </div>
       )}
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-8">
-        {/* Clean Editorial Header + Quiet Inline Counts */}
-        <section className="pb-6 border-b border-[#E2E8F0]">
-          <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-5">
-            <div className="max-w-xl">
-              <h1 className="font-serif text-3xl sm:text-4xl font-semibold tracking-tight text-[#0F172A] leading-tight">
-                Deals trading today
-              </h1>
-              <p className="mt-1.5 text-sm text-[#475569]">
-                Live men&apos;s officewear prices tracked directly from brand websites.
-              </p>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm shrink-0">
-              <div>
-                <div className="text-xs text-[#64748B]">On Sale</div>
-                <div className="font-serif text-2xl font-semibold text-[#1D4ED8] tabular-nums">
-                  {data.marketStats.onSaleCount.toLocaleString()}
-                </div>
-              </div>
-              <div className="h-8 w-px bg-[#E2E8F0]" />
-              <div>
-                <div className="text-xs text-[#64748B]">Tracked</div>
-                <div className="font-serif text-2xl font-semibold text-[#0F172A] tabular-nums">
-                  {data.totalCatalog.toLocaleString()}
-                </div>
-              </div>
-              <div className="h-8 w-px bg-[#E2E8F0]" />
-              <div>
-                <div className="text-xs text-[#64748B]">90-Day Deals</div>
-                <div className="font-serif text-2xl font-semibold text-[#0F172A] tabular-nums">
-                  {data.marketStats.verifiedDealsCount.toLocaleString()}
-                </div>
-              </div>
-              <div className="h-8 w-px bg-[#E2E8F0]" />
-              <div>
-                <div className="text-xs text-[#64748B]">Updated</div>
-                <div className="text-sm font-semibold text-[#0F172A] tabular-nums pt-1">
-                  {formatRelativeTime(data.marketStats.lastCheckedAt)}
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Search, Signal Tabs & Sort */}
-        <section className="py-5 flex flex-col gap-3.5">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-5">
+        {/* Search, Filter Tabs & Sort */}
+        <section className="pb-4 flex flex-col gap-3">
           <div className="flex flex-col md:flex-row gap-3">
             <div className="relative flex-1">
               <Search className="w-4 h-4 text-[#94A3B8] absolute left-3 top-1/2 -translate-y-1/2" />
@@ -420,9 +381,22 @@ export function DealFeedClient({ initialData }: DealFeedClientProps) {
                   setPage(1);
                   setQuery(e.target.value);
                 }}
-                placeholder="Search quarter-zips, polos, chinos, dress shirts..."
-                className="w-full rounded-sm border border-[#CBD5E1] bg-white pl-9 pr-4 py-2 text-sm text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#1D4ED8] focus:outline-none"
+                placeholder="Search brand or item (e.g. Vineyard Vines quarter zip, Brooks oxford, Thursday chelsea)..."
+                className="w-full rounded-sm border border-[#CBD5E1] bg-white pl-9 pr-9 py-2 text-sm text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#1D4ED8] focus:outline-none"
               />
+              {query && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPage(1);
+                    setQuery("");
+                  }}
+                  aria-label="Clear search"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-0.5 text-[#94A3B8] hover:text-[#0F172A]"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              )}
             </div>
 
             <div className="flex items-center gap-2">
@@ -456,8 +430,8 @@ export function DealFeedClient({ initialData }: DealFeedClientProps) {
                   }}
                   className="w-full md:w-auto rounded-sm border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-semibold text-[#0F172A] focus:border-[#1D4ED8] focus:outline-none"
                 >
-                  <option value="score_desc">Deal Score (High to Low)</option>
-                  <option value="discount_desc">% Below 90d Median</option>
+                  <option value="score_desc">Best Match / Score</option>
+                  <option value="discount_desc">Biggest Discount</option>
                   <option value="newest_drop">Newest Price Drop</option>
                   <option value="price_asc">Price (Low to High)</option>
                   <option value="price_desc">Price (High to Low)</option>
@@ -466,28 +440,39 @@ export function DealFeedClient({ initialData }: DealFeedClientProps) {
             </div>
           </div>
 
-          {/* Sharp Editorial Filter Tabs + Result Count */}
+          {query.trim() && data.searchInterpretation && (
+            <div className="text-xs text-[#475569]">
+              Showing results for{" "}
+              <span className="font-semibold text-[#1D4ED8]">{data.searchInterpretation}</span>
+            </div>
+          )}
+
+          {/* Compact Filter Tabs + Result Count */}
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E2E8F0] pb-3">
             <div className="flex flex-wrap items-center gap-1.5">
               {(
                 [
-                  { id: "all", label: "All", count: data.totalCatalog },
+                  { id: "all", label: "All Styles", count: data.totalCatalog },
                   { id: "on_sale", label: "On Sale", count: data.marketStats.onSaleCount },
-                  {
-                    id: "verified_only",
-                    label: "90-Day Deals",
-                    count: data.marketStats.verifiedDealsCount,
-                  },
-                  {
-                    id: "lowest_90d",
-                    label: "90-Day Lows",
-                    count: data.marketStats.lowest90dCount,
-                  },
-                  {
-                    id: "real_deal",
-                    label: "15%+ Below Median",
-                    count: data.marketStats.realDealCount,
-                  },
+                  ...(data.marketStats.verifiedDealsCount > 0
+                    ? [
+                        {
+                          id: "verified_only" as const,
+                          label: "90-Day Deals",
+                          count: data.marketStats.verifiedDealsCount,
+                        },
+                        {
+                          id: "lowest_90d" as const,
+                          label: "90-Day Lows",
+                          count: data.marketStats.lowest90dCount,
+                        },
+                        {
+                          id: "real_deal" as const,
+                          label: "15%+ Below Median",
+                          count: data.marketStats.realDealCount,
+                        },
+                      ]
+                    : []),
                 ] as const
               ).map((tab) => (
                 <button
@@ -506,7 +491,7 @@ export function DealFeedClient({ initialData }: DealFeedClientProps) {
                   <span>{tab.label}</span>
                   <span
                     className={`text-[11px] tabular-nums ${
-                      signal === tab.id ? "text-[#93C5FD]" : "text-[#94A3B8]"
+                      signal === tab.id ? "text-[#DBEAFE]" : "text-[#94A3B8]"
                     }`}
                   >
                     {tab.count.toLocaleString()}
@@ -520,8 +505,8 @@ export function DealFeedClient({ initialData }: DealFeedClientProps) {
                 <span>Updating...</span>
               ) : (
                 <span>
-                  Showing <strong className="text-[#0F172A]">{data.items.length}</strong> of{" "}
-                  <strong className="text-[#0F172A]">{data.totalMatched.toLocaleString()}</strong>
+                  <strong className="text-[#0F172A]">{data.totalMatched.toLocaleString()}</strong>{" "}
+                  styles · Updated {formatRelativeTime(data.marketStats.lastCheckedAt)}
                 </span>
               )}
               <select
@@ -632,15 +617,6 @@ export function DealFeedClient({ initialData }: DealFeedClientProps) {
                 )}
               </>
             )}
-
-            {/* Quiet Link to About */}
-            <p className="mt-10 pt-5 border-t border-[#E2E8F0] text-xs text-[#64748B]">
-              Read more about how prices and 90-day medians are tracked on{" "}
-              <Link href="/about" className="text-[#1D4ED8] hover:underline">
-                About
-              </Link>
-              .
-            </p>
           </div>
         </div>
       </main>
