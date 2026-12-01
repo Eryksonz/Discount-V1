@@ -17,18 +17,18 @@ interface DealCardProps {
 
 function getDiscountBlueClasses(pctOff: number): string {
   if (pctOff >= 56) {
-    return "bg-[#0F2942] text-white";
+    return "bg-[#1D4ED8] text-white";
   }
   if (pctOff >= 41) {
-    return "bg-[#2563EB] text-white";
+    return "bg-[#3B82F6] text-white";
   }
   if (pctOff >= 26) {
-    return "bg-[#93C5FD] text-[#1E3A8A]";
+    return "bg-[#93C5FD] text-[#1E40AF]";
   }
   if (pctOff >= 10) {
     return "bg-[#DBEAFE] text-[#1D4ED8]";
   }
-  return "bg-[#F0F9FF] text-[#0369A1]";
+  return "bg-[#F0F9FF] text-[#0284C7]";
 }
 
 function getDiscountBadge(
@@ -98,8 +98,8 @@ export function DealCard({ item }: DealCardProps) {
         {/* Heading Format: Clothing Item -> Brand -> Bookmark -> Score */}
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0 flex-1 space-y-0.5">
-            <Link href={`/p/${item.slug}`} className="group block">
-              <h3 className="font-serif text-[17px] font-semibold leading-snug text-[#0F172A] group-hover:text-[#1D4ED8] transition-colors line-clamp-2">
+            <Link href={`/p/${item.slug}`} className="group block" title={item.name}>
+              <h3 className="font-serif text-[17px] font-semibold leading-snug text-[#0F172A] group-hover:text-[#1D4ED8] transition-colors truncate">
                 {item.name}
               </h3>
             </Link>
@@ -129,7 +129,7 @@ export function DealCard({ item }: DealCardProps) {
             <button
               type="button"
               onClick={() => setShowBreakdown((v) => !v)}
-              className="text-xs font-semibold text-[#0F2942] hover:text-[#1D4ED8] tabular-nums border border-[#E2E8F0] px-2 py-0.5 rounded-sm transition-colors"
+              className="text-xs font-semibold text-[#1E40AF] hover:text-[#2563EB] tabular-nums border border-[#DBEAFE] bg-[#F8FAFC] px-2 py-0.5 rounded-sm transition-colors"
               title="View score breakdown"
             >
               {item.dealScore}
@@ -256,7 +256,7 @@ export function DealCard({ item }: DealCardProps) {
             href={`/go/${item.id}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 rounded-sm bg-[#0F2942] hover:bg-[#1D4ED8] px-3 py-1 text-xs font-semibold text-white transition-colors"
+            className="inline-flex items-center gap-1 rounded-sm bg-[#2563EB] hover:bg-[#1D4ED8] px-3 py-1 text-xs font-semibold text-white transition-colors"
           >
             <span>Shop</span>
             <ArrowUpRight className="w-3.5 h-3.5" />

@@ -185,7 +185,7 @@ export const CATEGORY_RULES: readonly CategoryRule[] = [
     id: "cat-tie-grenadine",
     category: "ties-pocket-squares",
     subcategory: "Grenadine Tie",
-    pattern: /\b(grenadine\s+ties?)\b/i,
+    pattern: /\b(grenadine\s+.*\bties?|\bgrenadine\b)\b/i,
     priority: 41,
   },
   {
@@ -193,7 +193,8 @@ export const CATEGORY_RULES: readonly CategoryRule[] = [
     category: "ties-pocket-squares",
     subcategory: "Silk Tie",
     pattern:
-      /\b(neck\s*ties?|silk\s+(?:\w+\s+)?ties?|twill\s+ties?|jacquard\s+ties?|knit\s+ties?|rep\s+ties?|repp\s+ties?|woven\s+ties?|striped\s+ties?|bow\s*ties?)\b/i,
+      /\b(neck\s*ties?|silk\s+(?:\w+\s+)?ties?|wool\s*\/\s*silk\s+ties?|shantung\s+.*\bties?|madder\s+.*\bties?|cashmere\s+.*\bties?|linen\s+.*\bties?|twill\s+ties?|jacquard\s+ties?|knit\s+ties?|rep\s+ties?|repp\s+ties?|woven\s+ties?|striped\s+ties?|printed\s+.*\bties?|bow\s*ties?|\btie\b)\b/i,
+    exclude: /\b(tie[- ]?dye|black[- ]?tie|tie[- ]?bar|tie[- ]?clip)\b/i,
     priority: 42,
   },
 
@@ -217,14 +218,14 @@ export const CATEGORY_RULES: readonly CategoryRule[] = [
     id: "cat-shoe-loafer",
     category: "shoes-belts",
     subcategory: "Penny Loafer",
-    pattern: /\b(loafers?|penny\s+loafers?|tassel\s+loafers?|horsebit|bit\s+loafers?|venetian\s+loafers?|driving\s+shoes?)\b/i,
+    pattern: /\b(loafers?|penny\s+loafers?|tassel\s+loafers?|horsebit|bit\s+loafers?|venetian\s+loafers?|driving\s+shoes?|belgian\s+shoes?|unlined\s+loafer)\b/i,
     priority: 51,
   },
   {
     id: "cat-shoe-oxford",
     category: "shoes-belts",
     subcategory: "Oxford Dress Shoe",
-    pattern: /\b(oxfords?|cap[- ]toe|wholecut|balmoral|brogues?)\b/i,
+    pattern: /\b(oxfords?|cap[- ]toe|wholecut|balmoral|brogues?|wingtips?|adelaide|quarter[- ]brogue|semi[- ]brogue)\b/i,
     exclude: /\b(oxford\s+(cloth|shirt|button|weave)|ocbd|sport\s+shirt|stretch\s+oxford|cotton\s+oxford)\b/i,
     priority: 52,
   },
@@ -232,7 +233,7 @@ export const CATEGORY_RULES: readonly CategoryRule[] = [
     id: "cat-shoe-derby",
     category: "shoes-belts",
     subcategory: "Derby / Monk Strap",
-    pattern: /\b(derby\s+shoes?|monk\s+straps?|double\s+monk|dress\s+shoes?|chelsea\s+boots?|chukka(\s+boots?)?|dress\s+boots?)\b/i,
+    pattern: /\b(derby(\s+shoes?)?|bluchers?|monk\s+straps?|double\s+monk|single\s+monk|dress\s+shoes?|chelsea\s+boots?|chukka(\s+boots?)?|jodhpur(\s+boots?)?|dress\s+boots?|service\s+boots?|cap\s+toe\s+boots?|longwing)\b/i,
     priority: 53,
   },
 

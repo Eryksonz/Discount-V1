@@ -76,7 +76,7 @@ export function InterviewKitsClient({
               }}
               className={`text-left rounded-sm p-4 border transition-colors ${
                 active
-                  ? "bg-[#0F2942] text-white border-[#0F2942]"
+                  ? "bg-[#2563EB] text-white border-[#2563EB]"
                   : "bg-white text-[#0F172A] border-[#E2E8F0] hover:border-[#1D4ED8]"
               }`}
             >
@@ -297,7 +297,7 @@ export function InterviewKitsClient({
                         href={`/go/${entry.item.id}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 rounded-sm bg-[#0F2942] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#1D4ED8] transition-colors"
+                        className="inline-flex items-center gap-1.5 rounded-sm bg-[#2563EB] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#1D4ED8] transition-colors"
                       >
                         Shop at {entry.item.brandName}
                         <ExternalLink className="w-3 h-3" />

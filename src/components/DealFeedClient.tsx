@@ -152,7 +152,7 @@ export function DealFeedClient({ initialData }: DealFeedClientProps) {
                 onClick={() => toggleItem(selectedOccasions, occ, setSelectedOccasions)}
                 className={`rounded-sm px-2.5 py-1 text-xs border transition-colors ${
                   active
-                    ? "bg-[#0F2942] text-white border-[#0F2942]"
+                    ? "bg-[#2563EB] text-white border-[#2563EB]"
                     : "bg-white text-[#334155] border-[#E2E8F0] hover:border-[#1D4ED8] hover:text-[#1D4ED8]"
                 }`}
               >
@@ -319,7 +319,7 @@ export function DealFeedClient({ initialData }: DealFeedClientProps) {
         <button
           type="button"
           onClick={resetAllFilters}
-          className="w-full inline-flex items-center justify-center gap-1.5 rounded-sm border border-[#CBD5E1] bg-white hover:bg-[#F8FAFC] px-3 py-2 text-xs font-semibold text-[#0F2942] transition-colors"
+          className="w-full inline-flex items-center justify-center gap-1.5 rounded-sm border border-[#CBD5E1] bg-white hover:bg-[#F8FAFC] px-3 py-2 text-xs font-semibold text-[#2563EB] transition-colors"
         >
           <RotateCcw className="w-3.5 h-3.5" />
           Reset Filters
@@ -354,13 +354,19 @@ export function DealFeedClient({ initialData }: DealFeedClientProps) {
       {data.activeSaleEvents.length > 0 && (
         <div
           role="status"
-          className="w-full bg-[#F8FAFC] text-[#0F2942] border-b border-[#E2E8F0] px-4 py-2"
+          className="w-full bg-[#15803D] text-white border-b border-[#166534] px-4 py-2"
         >
           <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs">
-            <span className="font-semibold">
-              Active sale: {data.activeSaleEvents.map((e) => e.name).join(" · ")}
-            </span>
-            <span className="text-[#64748B]">
+            <div className="flex items-center gap-2.5">
+              <span className="inline-flex items-center gap-1.5 rounded-sm bg-[#14532D] px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest text-[#BBF7D0]">
+                <span className="h-2 w-2 rounded-full bg-[#4ADE80] animate-pulse" />
+                Sale Live
+              </span>
+              <span className="font-semibold">
+                {data.activeSaleEvents.map((e) => e.name).join(" · ")}
+              </span>
+            </div>
+            <span className="text-[#DCFCE7]">
               Compare prices against 90-day history, not brand list price.
             </span>
           </div>
@@ -433,7 +439,7 @@ export function DealFeedClient({ initialData }: DealFeedClientProps) {
               <button
                 type="button"
                 onClick={() => setMobileFiltersOpen(true)}
-                className="lg:hidden inline-flex items-center gap-1.5 rounded-sm border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-semibold text-[#0F2942]"
+                className="lg:hidden inline-flex items-center gap-1.5 rounded-sm border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-semibold text-[#2563EB]"
               >
                 <SlidersHorizontal className="w-3.5 h-3.5" />
                 Filters
@@ -503,7 +509,7 @@ export function DealFeedClient({ initialData }: DealFeedClientProps) {
                   }}
                   className={`inline-flex items-center gap-1.5 rounded-sm px-3 py-1.5 text-xs font-medium border transition-colors ${
                     signal === tab.id
-                      ? "bg-[#0F2942] text-white border-[#0F2942]"
+                      ? "bg-[#2563EB] text-white border-[#2563EB]"
                       : "bg-white text-[#334155] border-[#E2E8F0] hover:border-[#1D4ED8] hover:text-[#1D4ED8]"
                   }`}
                 >
@@ -549,7 +555,7 @@ export function DealFeedClient({ initialData }: DealFeedClientProps) {
         <div className="grid grid-cols-1 lg:grid-cols-[256px_1fr] gap-8 items-start pt-2">
           <aside className="hidden lg:block sticky top-4 max-h-[calc(100vh-2rem)] overflow-y-auto overscroll-contain filter-scroll lg:border-r lg:border-[#E2E8F0] pl-2 pr-5 pb-6">
             <div className="sticky top-0 z-10 bg-white flex items-center justify-between pb-3 mb-4 border-b border-[#E2E8F0]">
-              <span className="text-xs font-semibold uppercase tracking-wider text-[#0F2942]">
+              <span className="text-xs font-semibold uppercase tracking-wider text-[#2563EB]">
                 Filters
               </span>
               {activeFilterCount > 0 && (
@@ -595,7 +601,7 @@ export function DealFeedClient({ initialData }: DealFeedClientProps) {
                   <button
                     type="button"
                     onClick={resetAllFilters}
-                    className="inline-flex items-center gap-1.5 rounded-sm border border-[#CBD5E1] bg-white px-4 py-2 text-xs font-semibold text-[#0F2942] hover:bg-[#F8FAFC]"
+                    className="inline-flex items-center gap-1.5 rounded-sm border border-[#CBD5E1] bg-white px-4 py-2 text-xs font-semibold text-[#2563EB] hover:bg-[#F8FAFC]"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
                     Reset Filters
@@ -617,7 +623,7 @@ export function DealFeedClient({ initialData }: DealFeedClientProps) {
                       type="button"
                       disabled={page <= 1}
                       onClick={() => setPage((p) => Math.max(1, p - 1))}
-                      className="rounded-sm border border-[#CBD5E1] bg-white px-4 py-1.5 text-xs font-semibold text-[#0F2942] disabled:opacity-40 hover:border-[#1D4ED8]"
+                      className="rounded-sm border border-[#CBD5E1] bg-white px-4 py-1.5 text-xs font-semibold text-[#2563EB] disabled:opacity-40 hover:border-[#1D4ED8]"
                     >
                       ← Prev
                     </button>
@@ -628,7 +634,7 @@ export function DealFeedClient({ initialData }: DealFeedClientProps) {
                       type="button"
                       disabled={page >= totalPages}
                       onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                      className="rounded-sm border border-[#CBD5E1] bg-white px-4 py-1.5 text-xs font-semibold text-[#0F2942] disabled:opacity-40 hover:border-[#1D4ED8]"
+                      className="rounded-sm border border-[#CBD5E1] bg-white px-4 py-1.5 text-xs font-semibold text-[#2563EB] disabled:opacity-40 hover:border-[#1D4ED8]"
                     >
                       Next →
                     </button>
@@ -667,7 +673,7 @@ export function DealFeedClient({ initialData }: DealFeedClientProps) {
           />
           <div className="relative z-10 w-80 max-w-[85vw] bg-white h-full overflow-y-auto p-5 shadow-xl">
             <div className="flex items-center justify-between pb-3 mb-4 border-b border-[#E2E8F0]">
-              <span className="text-xs font-semibold uppercase tracking-wider text-[#0F2942]">
+              <span className="text-xs font-semibold uppercase tracking-wider text-[#2563EB]">
                 Filters
               </span>
               <button

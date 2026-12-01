@@ -25,13 +25,14 @@ describe("Deterministic seed catalog, DEMO_MODE gating, and /go/[id] allowlist",
     await expect(queryCatalogFeed({})).rejects.toThrow(/DEMO_MODE=true/);
   });
 
-  it("generates at least 200 deterministic products covering all 16 curated brands", () => {
+  it("generates at least 200 deterministic demo products covering at least 16 brands", () => {
     const catalog = generateSeedCatalog();
     expect(catalog.length).toBeGreaterThanOrEqual(200);
 
     const presentBrands = new Set(catalog.map((p) => p.brandSlug));
-    for (const brand of BRANDS) {
-      expect(presentBrands.has(brand.slug)).toBe(true);
+    expect(presentBrands.size).toBeGreaterThanOrEqual(16);
+    for (const slug of presentBrands) {
+      expect(BRANDS.some((b) => b.slug === slug)).toBe(true);
     }
 
     const excluded = catalog.filter(

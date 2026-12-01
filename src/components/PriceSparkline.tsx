@@ -69,7 +69,7 @@ export function PriceSparkline({
 
   const isPositiveDeal =
     dealLabel === "Lowest in 90 days" || dealLabel === "Real deal";
-  const strokeColor = isPositiveDeal ? "#1D4ED8" : "#0F2942";
+  const strokeColor = isPositiveDeal ? "#1D4ED8" : "#2563EB";
 
   return (
     <div className="w-full pt-1">

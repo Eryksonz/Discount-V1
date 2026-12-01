@@ -57,7 +57,7 @@ export function WatchlistClient({ alertsMode = "local" }: WatchlistClientProps) 
       </header>
 
       {droppedItems.length > 0 && (
-        <div className="border border-[#BFDBFE] bg-[#EFF6FF] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[#0F2942]">
+        <div className="border border-[#BFDBFE] bg-[#EFF6FF] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[#2563EB]">
           <div className="space-y-0.5">
             <div className="text-xs font-semibold uppercase tracking-wider text-[#1D4ED8]">
               Target Met ({droppedItems.length})
@@ -79,7 +79,7 @@ export function WatchlistClient({ alertsMode = "local" }: WatchlistClientProps) 
           </p>
           <Link
             href="/"
-            className="inline-block rounded-sm bg-[#0F2942] hover:bg-[#1D4ED8] px-4 py-2 text-xs font-semibold text-white transition-colors"
+            className="inline-block rounded-sm bg-[#2563EB] hover:bg-[#1D4ED8] px-4 py-2 text-xs font-semibold text-white transition-colors"
           >
             Browse Deal Desk
           </Link>
@@ -134,7 +134,7 @@ export function WatchlistClient({ alertsMode = "local" }: WatchlistClientProps) 
                   />
                   <button
                     type="submit"
-                    className="rounded-sm bg-[#0F2942] hover:bg-[#1D4ED8] px-3 py-1 text-xs font-semibold text-white transition-colors"
+                    className="rounded-sm bg-[#2563EB] hover:bg-[#1D4ED8] px-3 py-1 text-xs font-semibold text-white transition-colors"
                   >
                     {targetCents !== null ? "Update" : "Set"}
                   </button>

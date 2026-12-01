@@ -99,13 +99,13 @@ jobs:
             MODE="${{ github.event.inputs.mode || 'manual' }}"
             npx tsx crawler/run.ts $BRAND_ARG --mode=$MODE $OFFSET_ARG $MAX_ARG $FORCE_ARG $SKIP_ARG
           else
-            # Every 6 hours: fast Shopify catalog check (faherty, bonobos).
+            # Every 6 hours: fast Shopify catalog check across all active Shopify brands.
             # Once daily at 06:00 UTC: also run incremental sitemap check for brooks-brothers & vineyard-vines.
             UTC_HOUR=$(date -u +%H)
             if [ "$UTC_HOUR" = "06" ]; then
               npx tsx crawler/run.ts --mode=baseline
             else
-              npx tsx crawler/run.ts --brand=faherty,bonobos --mode=baseline
+              npx tsx crawler/run.ts --brand=faherty,bonobos,holderness-bourne,greyson,state-and-liberty,twillory,meermin,grant-stone,shibumi-firenze,trickers --mode=baseline
             fi
           fi
 

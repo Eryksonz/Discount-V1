@@ -18,7 +18,7 @@ interface ProductDetailClientProps {
 }
 
 function getDiscountBlueClasses(pctOff: number): string {
-  if (pctOff >= 56) return "bg-[#0F2942] text-white";
+  if (pctOff >= 56) return "bg-[#2563EB] text-white";
   if (pctOff >= 41) return "bg-[#2563EB] text-white";
   if (pctOff >= 26) return "bg-[#93C5FD] text-[#1E3A8A]";
   if (pctOff >= 10) return "bg-[#DBEAFE] text-[#1D4ED8]";
@@ -117,7 +117,7 @@ export function ProductDetailClient({
             className={`w-full inline-flex items-center justify-center gap-2 rounded-sm border px-4 py-2 text-xs font-semibold transition-colors ${
               saved
                 ? "bg-[#EFF6FF] text-[#1D4ED8] border-[#93C5FD]"
-                : "bg-white text-[#0F2942] border-[#CBD5E1] hover:border-[#1D4ED8]"
+                : "bg-white text-[#2563EB] border-[#CBD5E1] hover:border-[#1D4ED8]"
             }`}
           >
             <Bookmark className={`w-3.5 h-3.5 ${saved ? "fill-[#1D4ED8]" : ""}`} />
@@ -132,7 +132,7 @@ export function ProductDetailClient({
               <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-[#0F172A] leading-tight">
                 {product.name}
               </h1>
-              <span className="shrink-0 text-xs font-semibold border border-[#E2E8F0] px-2.5 py-1 rounded-sm text-[#0F2942] tabular-nums">
+              <span className="shrink-0 text-xs font-semibold border border-[#E2E8F0] px-2.5 py-1 rounded-sm text-[#2563EB] tabular-nums">
                 Score {product.dealScore}
               </span>
             </div>
@@ -217,7 +217,7 @@ export function ProductDetailClient({
 
           {/* Active Promo */}
           {product.activePromo && (
-            <div className="border border-[#BFDBFE] bg-[#F8FAFC] p-3.5 text-xs text-[#0F2942] space-y-1">
+            <div className="border border-[#BFDBFE] bg-[#F8FAFC] p-3.5 text-xs text-[#2563EB] space-y-1">
               <div className="flex items-center gap-1.5 font-semibold text-[#1D4ED8]">
                 <Tag className="w-3.5 h-3.5" />
                 Checkout Promo ({product.activePromo.appliesTo})
@@ -233,7 +233,7 @@ export function ProductDetailClient({
 
           {product.activeSaleEvent && (
             <p className="text-xs text-[#475569]">
-              <strong className="text-[#0F2942]">{product.activeSaleEvent.name}:</strong> Sitewide
+              <strong className="text-[#2563EB]">{product.activeSaleEvent.name}:</strong> Sitewide
               sale active. Check the price chart below against prior snapshots.
             </p>
           )}
@@ -244,7 +244,7 @@ export function ProductDetailClient({
               href={`/go/${product.id}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-sm bg-[#0F2942] hover:bg-[#1D4ED8] px-5 py-2.5 text-sm font-semibold text-white transition-colors"
+              className="inline-flex items-center gap-2 rounded-sm bg-[#2563EB] hover:bg-[#1D4ED8] px-5 py-2.5 text-sm font-semibold text-white transition-colors"
             >
               <span>Buy on {product.brandName}</span>
               <ArrowUpRight className="w-4 h-4" />
@@ -406,7 +406,7 @@ export function ProductDetailClient({
                 <div className="flex items-center gap-2">
                   <button
                     type="submit"
-                    className="flex-1 rounded-sm bg-[#0F2942] hover:bg-[#1D4ED8] py-2 text-xs font-semibold text-white transition-colors"
+                    className="flex-1 rounded-sm bg-[#2563EB] hover:bg-[#1D4ED8] py-2 text-xs font-semibold text-white transition-colors"
                   >
                     {savedTargetCents !== null
                       ? `Update Target (${formatCurrency(savedTargetCents, product.currency)})`
@@ -488,7 +488,7 @@ export function ProductDetailClient({
               <button
                 type="submit"
                 disabled={alertStatus.kind === "saving"}
-                className="w-full rounded-sm bg-[#0F2942] hover:bg-[#1D4ED8] py-2 text-xs font-semibold text-white transition-colors disabled:opacity-50"
+                className="w-full rounded-sm bg-[#2563EB] hover:bg-[#1D4ED8] py-2 text-xs font-semibold text-white transition-colors disabled:opacity-50"
               >
                 {alertStatus.kind === "saving" ? "Saving..." : "Notify Me on Price Drop"}
               </button>

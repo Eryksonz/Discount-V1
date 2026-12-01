@@ -128,7 +128,7 @@ export function PriceHistoryChart({
             />
             <Tooltip
               contentStyle={{
-                backgroundColor: "#0F2942",
+                backgroundColor: "#2563EB",
                 borderColor: "#1D4ED8",
                 borderRadius: "8px",
                 color: "#FFFFFF",
@@ -165,7 +165,7 @@ export function PriceHistoryChart({
               stroke="#1D4ED8"
               strokeWidth={2.5}
               dot={{ r: 3.5, fill: "#1D4ED8", stroke: "#FFFFFF", strokeWidth: 1.5 }}
-              activeDot={{ r: 5, fill: "#0F2942" }}
+              activeDot={{ r: 5, fill: "#2563EB" }}
             />
           </LineChart>
         </ResponsiveContainer>

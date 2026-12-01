@@ -120,7 +120,8 @@ export default async function SaleCalendarPage() {
                   >
                     <div className="space-y-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="rounded-sm bg-[#1D4ED8] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-white">
+                        <span className="inline-flex items-center gap-1.5 rounded-sm bg-[#15803D] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-white">
+                          <span className="h-1.5 w-1.5 rounded-full bg-[#4ADE80] animate-pulse" />
                           Live
                         </span>
                         <h3 className="font-serif text-lg font-semibold text-[#0F172A]">

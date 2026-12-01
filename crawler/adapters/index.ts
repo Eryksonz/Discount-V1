@@ -415,6 +415,14 @@ export const VERIFIED_CRAWL_BRANDS = [
   "bonobos",
   "brooks-brothers",
   "vineyard-vines",
+  "holderness-bourne",
+  "greyson",
+  "state-and-liberty",
+  "twillory",
+  "meermin",
+  "grant-stone",
+  "shibumi-firenze",
+  "trickers",
 ] as const;
 
 /** Backward-compatible alias */
