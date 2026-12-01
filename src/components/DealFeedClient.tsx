@@ -289,7 +289,7 @@ export function DealFeedClient({ initialData }: DealFeedClientProps) {
         <h3 className="text-xs font-semibold uppercase tracking-wider text-[#64748B] mb-2">
           Brands ({BRANDS.length})
         </h3>
-        <div className="space-y-1.5 max-h-72 overflow-y-auto pr-1">
+        <div className="space-y-1.5">
           {BRANDS.map((brand) => {
             const isFeedPending = brand.ingestionStatus === "feed_pending";
             const count = isFeedPending ? 0 : (data.facets.brandCounts[brand.slug] ?? 0);
@@ -570,10 +570,10 @@ export function DealFeedClient({ initialData }: DealFeedClientProps) {
           </div>
         </section>
 
-        {/* Main Two-Column Layout: Clean Borderless Filter Rail + Deal Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-[240px_1fr] gap-8 items-start pt-2">
-          <aside className="hidden lg:block sticky top-6 lg:border-r lg:border-[#E2E8F0] lg:pr-6">
-            <div className="flex items-center justify-between pb-3 mb-4 border-b border-[#E2E8F0]">
+        {/* Main Two-Column Layout: Independently Scrollable Sticky Filter Rail + Deal Grid */}
+        <div className="grid grid-cols-1 lg:grid-cols-[250px_1fr] gap-8 items-start pt-2">
+          <aside className="hidden lg:block sticky top-4 max-h-[calc(100vh-2rem)] overflow-y-auto overscroll-contain filter-scroll lg:border-r lg:border-[#E2E8F0] lg:pr-5 pb-6">
+            <div className="sticky top-0 z-10 bg-white flex items-center justify-between pb-3 mb-4 border-b border-[#E2E8F0]">
               <span className="text-xs font-semibold uppercase tracking-wider text-[#0F2942]">
                 Filters
               </span>
