@@ -213,5 +213,13 @@ describe("Rules-based product classifier (/lib/classify)", () => {
       brandSlug: "bonobos",
     });
     expect(crewTee.status).toBe("out_of_scope");
+
+    const tuxShirt = classifyProduct({
+      title: "Empire Stretch Tuxedo Shirt - Athletic Fit",
+      breadcrumb: "Men > Shirts",
+      brandSlug: "bonobos",
+    });
+    expect(tuxShirt.status).toBe("classified");
+    expect(tuxShirt.category).toBe("dress-shirts-ocbds");
   });
 });

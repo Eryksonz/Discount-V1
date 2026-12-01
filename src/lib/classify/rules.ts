@@ -418,7 +418,7 @@ export const CATEGORY_RULES: readonly CategoryRule[] = [
     category: "dress-shirts-ocbds",
     subcategory: "Non-Iron Dress Shirt",
     pattern:
-      /\b(non[- ]?iron\s+.*\bshirt|poplin\s+dress\s+shirt|twill\s+dress\s+shirt|herringbone\s+dress\s+shirt|dress\s+shirts?|formal\s+shirts?|spread\s+collar\s+shirt|daily\s+grind\s+.*\bshirt)\b/i,
+      /\b(non[- ]?iron\s+.*\bshirt|poplin\s+dress\s+shirt|twill\s+dress\s+shirt|herringbone\s+dress\s+shirt|dress\s+shirts?|tuxedo\s+shirts?|formal\s+shirts?|spread\s+collar\s+shirt|daily\s+grind\s+.*\bshirt)\b/i,
     priority: 112,
   },
   {

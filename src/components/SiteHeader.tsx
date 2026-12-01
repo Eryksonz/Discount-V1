@@ -24,13 +24,9 @@ export function SiteHeader({
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="py-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
           <div className="flex items-baseline gap-3">
-            <Link href="/" className="group flex items-baseline gap-2.5">
+            <Link href="/" className="group flex items-baseline">
               <span className="font-serif text-2xl sm:text-3xl font-semibold tracking-tight text-[#0F2942]">
                 Office Rack
-              </span>
-              <span className="hidden sm:inline-block h-4 w-px bg-[#CBD5E1]" />
-              <span className="hidden sm:inline text-xs font-medium tracking-wide text-[#64748B]">
-                Menswear Deal Tracker
               </span>
             </Link>
           </div>

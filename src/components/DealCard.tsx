@@ -15,16 +15,34 @@ interface DealCardProps {
   item: ProductFeedItem;
 }
 
+function getDiscountBlueClasses(pctOff: number): string {
+  if (pctOff >= 56) {
+    return "bg-[#0F2942] text-white";
+  }
+  if (pctOff >= 41) {
+    return "bg-[#2563EB] text-white";
+  }
+  if (pctOff >= 26) {
+    return "bg-[#93C5FD] text-[#1E3A8A]";
+  }
+  if (pctOff >= 10) {
+    return "bg-[#DBEAFE] text-[#1D4ED8]";
+  }
+  return "bg-[#F0F9FF] text-[#0369A1]";
+}
+
 function getSignalStyles(
   dealLabel: string,
   historyDays: number,
-  pctBelowOriginal: number
+  pctBelowOriginal: number,
+  pctBelowMedian: number
 ) {
   if (historyDays < DEAL_THRESHOLDS.minHistoryDays) {
     if (pctBelowOriginal >= 5) {
+      const pct = Math.round(pctBelowOriginal);
       return {
-        text: `${Math.round(pctBelowOriginal)}% off brand list`,
-        className: "text-[#1D4ED8] bg-[#EFF6FF]",
+        text: `${pct}% off brand list`,
+        className: getDiscountBlueClasses(pct),
       };
     }
     return {
@@ -36,17 +54,17 @@ function getSignalStyles(
     case "Lowest in 90 days":
       return {
         text: "Lowest in 90 Days",
-        className: "bg-[#0F2942] text-white",
+        className: getDiscountBlueClasses(Math.max(pctBelowMedian, 56)),
       };
     case "Real deal":
       return {
         text: "Real Deal",
-        className: "bg-[#EFF6FF] text-[#1D4ED8]",
+        className: getDiscountBlueClasses(Math.max(pctBelowMedian, 26)),
       };
     case "Below 90-day median":
       return {
         text: "Below 90d Median",
-        className: "bg-[#F1F5F9] text-[#0F2942]",
+        className: getDiscountBlueClasses(Math.max(pctBelowMedian, 10)),
       };
     default:
       return {
@@ -63,7 +81,12 @@ export function DealCard({ item }: DealCardProps) {
   const saved = isSaved(item.id);
 
   const isBuildingHistory = item.historyDays < DEAL_THRESHOLDS.minHistoryDays;
-  const signal = getSignalStyles(item.dealLabel, item.historyDays, item.pctBelowOriginal);
+  const signal = getSignalStyles(
+    item.dealLabel,
+    item.historyDays,
+    item.pctBelowOriginal,
+    item.pctBelowMedian
+  );
   const hasGenuineMedianDiscount = !isBuildingHistory && item.pctBelowMedian > 0;
   const hasBrandMarkdown = item.originalPriceCents > item.currentPriceCents;
   const estAfterPromo = item.activePromo
@@ -73,25 +96,27 @@ export function DealCard({ item }: DealCardProps) {
   return (
     <article className="bg-white rounded-xl border border-[#E2E8F0] hover:border-[#93C5FD] transition-colors flex flex-col justify-between p-4 gap-3">
       <div className="flex flex-col gap-3">
-        {/* Top Row: Brand Name + Watchlist + Score */}
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2 min-w-0">
-            <span className="text-xs font-semibold text-[#0F2942] truncate">
-              {item.brandName}
-            </span>
-            {item.subcategory && (
-              <span className="text-[11px] text-[#94A3B8] truncate hidden sm:inline">
-                · {item.subcategory}
+        {/* Card Heading: Clothing Item -> Brand -> Bookmark -> Score */}
+        <div className="flex items-start justify-between gap-2.5">
+          <div className="min-w-0 flex-1 space-y-0.5">
+            <Link href={`/p/${item.slug}`} className="group block">
+              <h3 className="font-serif text-[17px] font-semibold leading-snug text-[#0F172A] group-hover:text-[#1D4ED8] transition-colors line-clamp-2">
+                {item.name}
+              </h3>
+            </Link>
+            <div className="flex items-center gap-1.5 min-w-0">
+              <span className="text-xs font-semibold text-[#1D4ED8] truncate">
+                {item.brandName}
               </span>
-            )}
-            {item.dataSource === "demo" && (
-              <span className="shrink-0 rounded bg-[#FEF3C7] px-1.5 py-0.5 text-[10px] font-semibold uppercase text-[#92400E]">
-                Demo
-              </span>
-            )}
+              {item.dataSource === "demo" && (
+                <span className="shrink-0 rounded bg-[#FEF3C7] px-1.5 py-0.5 text-[10px] font-semibold uppercase text-[#92400E]">
+                  Demo
+                </span>
+              )}
+            </div>
           </div>
 
-          <div className="flex items-center gap-1.5 shrink-0">
+          <div className="flex items-center gap-1.5 shrink-0 pt-0.5">
             <button
               type="button"
               onClick={() => toggle(item.id)}
@@ -166,24 +191,16 @@ export function DealCard({ item }: DealCardProps) {
           />
         </Link>
 
-        {/* Signal Pill + Title */}
-        <div className="space-y-1.5">
-          <div className="flex flex-wrap items-center gap-2">
-            <span
-              className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${signal.className}`}
-            >
-              {signal.text}
-            </span>
-            {item.occasions[0] && (
-              <span className="text-[11px] text-[#64748B]">{item.occasions[0]}</span>
-            )}
-          </div>
-
-          <Link href={`/p/${item.slug}`} className="group block">
-            <h3 className="font-serif text-lg font-semibold leading-snug text-[#0F172A] group-hover:text-[#1D4ED8] transition-colors line-clamp-2">
-              {item.name}
-            </h3>
-          </Link>
+        {/* Color-Coded Discount Pill + Occasion */}
+        <div className="flex flex-wrap items-center gap-2">
+          <span
+            className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold tabular-nums ${signal.className}`}
+          >
+            {signal.text}
+          </span>
+          {item.occasions[0] && (
+            <span className="text-[11px] text-[#64748B]">{item.occasions[0]}</span>
+          )}
         </div>
 
         {/* Clean Open Pricing Row (no nested box) */}
@@ -199,7 +216,9 @@ export function DealCard({ item }: DealCardProps) {
                 </span>
               )}
               {hasGenuineMedianDiscount && (
-                <span className="text-xs font-semibold text-[#1D4ED8] tabular-nums">
+                <span
+                  className={`rounded-full px-2 py-0.5 text-[11px] font-semibold tabular-nums ${getDiscountBlueClasses(item.pctBelowMedian)}`}
+                >
                   {formatSignedPct(item.pctBelowMedian)}
                 </span>
               )}
