@@ -462,7 +462,9 @@ export async function queryCatalogFeed(
         `,
         sql`
           SELECT DISTINCT s.val AS size
-          FROM products p, LATERAL jsonb_array_elements_text(p.sizes) AS s(val)
+          FROM products p, LATERAL jsonb_array_elements_text(
+            CASE WHEN jsonb_typeof(p.sizes) = 'array' THEN p.sizes ELSE '[]'::jsonb END
+          ) AS s(val)
           WHERE p.classification_status IN ('classified', 'manual')
           ORDER BY s.val
           LIMIT 80

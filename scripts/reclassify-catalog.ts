@@ -57,7 +57,7 @@ async function main() {
         SET
           category = ${nextCategory},
           subcategory = ${nextSubcategory},
-          occasions = ${JSON.stringify(res.occasions)}::jsonb,
+          occasions = ${sql.json(res.occasions)},
           classification_status = ${nextStatus},
           matched_rule_id = ${nextRuleId}
         WHERE id = ${String(r.id)}
