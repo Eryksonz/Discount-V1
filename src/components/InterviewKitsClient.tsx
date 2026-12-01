@@ -297,7 +297,7 @@ export function InterviewKitsClient({
                         href={`/go/${entry.item.id}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 rounded-sm bg-[#2563EB] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#1D4ED8] transition-colors"
+                        className="inline-flex items-center gap-1.5 rounded-sm border border-[#94A3B8] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#0F172A] hover:border-[#2563EB] hover:bg-[#EFF6FF]/60 hover:text-[#1D4ED8] transition-colors"
                       >
                         Shop at {entry.item.brandName}
                         <ExternalLink className="w-3 h-3" />

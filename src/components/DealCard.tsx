@@ -256,7 +256,7 @@ export function DealCard({ item }: DealCardProps) {
             href={`/go/${item.id}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 rounded-sm bg-[#2563EB] hover:bg-[#1D4ED8] px-3 py-1 text-xs font-semibold text-white transition-colors"
+            className="inline-flex items-center gap-1 rounded-sm border border-[#94A3B8] bg-white hover:border-[#2563EB] hover:bg-[#EFF6FF]/60 hover:text-[#1D4ED8] px-3 py-1 text-xs font-semibold text-[#0F172A] transition-colors"
           >
             <span>Shop</span>
             <ArrowUpRight className="w-3.5 h-3.5" />
