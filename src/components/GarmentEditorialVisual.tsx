@@ -136,17 +136,17 @@ export function GarmentEditorialVisual({
   if (imageUrl) {
     return (
       <div
-        className={`relative ${tall ? "h-96" : "h-56"} w-full overflow-hidden rounded-lg bg-[#F8FAFC] flex items-center justify-center`}
+        className={`relative ${tall ? "h-96" : "h-56"} w-full overflow-hidden bg-[#F8FAFC] flex items-center justify-center`}
       >
         <Image
           src={imageUrl}
           alt={name}
           fill
           sizes={tall ? "(max-width: 1024px) 100vw, 380px" : "(max-width: 768px) 100vw, 340px"}
-          className="object-contain object-center p-2 transition-transform duration-200 group-hover:scale-[1.02]"
+          className="object-contain object-center p-2 transition-opacity duration-150 group-hover:opacity-95"
         />
         {!inStock && (
-          <span className="absolute top-2 right-2 rounded-full bg-[#0F2942]/85 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white">
+          <span className="absolute top-2 right-2 bg-[#0F2942]/85 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white">
             Out of Stock
           </span>
         )}

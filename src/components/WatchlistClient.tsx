@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { BellRing, Bookmark, CheckCircle2, X } from "lucide-react";
+import { X } from "lucide-react";
 import type { AlertsMode } from "@config/app";
 import type { ProductFeedItem } from "@/lib/catalog/repository";
 import { formatCurrency } from "@/lib/utils";
@@ -46,36 +46,26 @@ export function WatchlistClient({ alertsMode = "local" }: WatchlistClientProps) 
         <Link href="/" className="text-xs font-medium text-[#1D4ED8] hover:underline">
           ← Deal Desk
         </Link>
-        <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-[#0F172A] flex items-center gap-2.5">
-          <Bookmark className="w-6 h-6 text-[#1D4ED8]" />
-          Saved Watchlist ({ids.length})
+        <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-[#0F172A]">
+          Watchlist ({ids.length})
         </h1>
         <p className="text-sm text-[#475569]">
           {alertsMode === "local"
-            ? "Saved in your browser with live prices and optional target price highlights."
-            : "Saved in your browser with live prices and optional price-drop alerts."}
+            ? "Saved items in your browser with live prices and optional target price checks."
+            : "Saved items in your browser with live prices."}
         </p>
       </header>
 
-      {/* Price Dropped Banner */}
       {droppedItems.length > 0 && (
-        <div className="rounded-xl bg-[#EFF6FF] border border-[#BFDBFE] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-[#0F2942]">
-          <div className="flex items-start gap-2.5">
-            <BellRing className="w-5 h-5 shrink-0 mt-0.5 text-[#1D4ED8]" />
-            <div className="space-y-0.5">
-              <div className="text-xs font-bold uppercase tracking-wider text-[#1D4ED8]">
-                Price Dropped: {droppedItems.length} Watched Item
-                {droppedItems.length === 1 ? "" : "s"} Met Your Target
-              </div>
-              <p className="text-xs text-[#334155]">
-                {droppedItems.map((d) => d.name).join(" · ")}
-              </p>
+        <div className="border border-[#BFDBFE] bg-[#EFF6FF] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[#0F2942]">
+          <div className="space-y-0.5">
+            <div className="text-xs font-semibold uppercase tracking-wider text-[#1D4ED8]">
+              Target Met ({droppedItems.length})
             </div>
+            <p className="text-xs text-[#334155]">
+              {droppedItems.map((d) => d.name).join(" · ")}
+            </p>
           </div>
-          <span className="inline-flex items-center gap-1 rounded-full bg-[#1D4ED8] px-3 py-1 text-xs font-semibold text-white shrink-0 self-start sm:self-center">
-            <CheckCircle2 className="w-3.5 h-3.5" />
-            Target Met
-          </span>
         </div>
       )}
 
@@ -85,17 +75,17 @@ export function WatchlistClient({ alertsMode = "local" }: WatchlistClientProps) 
         <div className="py-16 text-center space-y-3">
           <p className="font-serif text-xl text-[#0F172A]">Your watchlist is empty.</p>
           <p className="text-sm text-[#64748B]">
-            Click the bookmark icon on any deal card to save it here and set a target price.
+            Bookmark any item on the Deal Desk to keep track of it here.
           </p>
           <Link
             href="/"
-            className="inline-block rounded-lg bg-[#0F2942] hover:bg-[#1D4ED8] px-4 py-2 text-xs font-semibold text-white transition-colors"
+            className="inline-block rounded-sm bg-[#0F2942] hover:bg-[#1D4ED8] px-4 py-2 text-xs font-semibold text-white transition-colors"
           >
             Browse Deal Desk
           </Link>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-8">
           {items.map((item) => {
             const targetCents = getTargetPrice(item.id);
             const targetCheck = evaluateLocalPriceTarget(
@@ -109,11 +99,8 @@ export function WatchlistClient({ alertsMode = "local" }: WatchlistClientProps) 
             return (
               <div key={item.id} className="flex flex-col gap-2">
                 {targetCheck.met && targetCents !== null && (
-                  <div className="rounded-lg bg-[#1D4ED8] text-white px-3 py-1.5 text-xs font-semibold flex items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1.5">
-                      <BellRing className="w-3.5 h-3.5" />
-                      Target Met
-                    </span>
+                  <div className="bg-[#1D4ED8] text-white px-3 py-1.5 text-xs font-semibold flex items-center justify-between gap-2 rounded-sm">
+                    <span>Target Met</span>
                     <span className="tabular-nums">
                       {formatCurrency(item.currentPriceCents, item.currency)} vs{" "}
                       {formatCurrency(targetCents, item.currency)}
@@ -131,7 +118,7 @@ export function WatchlistClient({ alertsMode = "local" }: WatchlistClientProps) 
                       setTargetPrice(item.id, Math.round(num * 100));
                     }
                   }}
-                  className="pt-1 flex items-center gap-2 text-xs"
+                  className="flex items-center gap-2 text-xs"
                 >
                   <label className="text-xs text-[#64748B] shrink-0">Target $</label>
                   <input
@@ -143,11 +130,11 @@ export function WatchlistClient({ alertsMode = "local" }: WatchlistClientProps) 
                     onChange={(e) =>
                       setDrafts((prev) => ({ ...prev, [item.id]: e.target.value }))
                     }
-                    className="w-20 rounded-lg border border-[#CBD5E1] px-2 py-1 text-xs text-[#0F172A] tabular-nums"
+                    className="w-20 rounded-sm border border-[#CBD5E1] px-2 py-1 text-xs text-[#0F172A] tabular-nums"
                   />
                   <button
                     type="submit"
-                    className="rounded-lg bg-[#0F2942] hover:bg-[#1D4ED8] px-3 py-1 text-xs font-semibold text-white transition-colors"
+                    className="rounded-sm bg-[#0F2942] hover:bg-[#1D4ED8] px-3 py-1 text-xs font-semibold text-white transition-colors"
                   >
                     {targetCents !== null ? "Update" : "Set"}
                   </button>

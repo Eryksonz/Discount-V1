@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Calendar, Clock, Radio, Tag, ArrowRight, CheckCircle2 } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { BRAND_BY_SLUG } from "@config/brands";
 import { getSqlClient } from "@/db";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -16,9 +16,7 @@ interface SaleEventRow {
   startsAt: string;
   endsAt: string;
   typicalDiscountNote: string;
-  triggersHighFrequency: boolean;
   confirmed: boolean;
-  confirmedAt: string | null;
 }
 
 interface PromoRow {
@@ -29,8 +27,6 @@ interface PromoRow {
   percentOff: number | null;
   amountOffCents: number | null;
   appliesTo: string;
-  hasExclusions: boolean;
-  endsAt: string;
 }
 
 function formatDateRange(startIso: string, endIso: string): string {
@@ -44,24 +40,19 @@ export default async function SaleCalendarPage() {
   const sql = getSqlClient();
   let events: SaleEventRow[] = [];
   let activePromos: PromoRow[] = [];
-  let unclassifiedCount = 0;
 
   if (sql) {
-    const [eventRows, promoRows, countRows] = await Promise.all([
+    const [eventRows, promoRows] = await Promise.all([
       sql`
-        SELECT id, slug, name, brand_slug, starts_at, ends_at, typical_discount_note, triggers_high_frequency, confirmed, confirmed_at
+        SELECT id, slug, name, brand_slug, starts_at, ends_at, typical_discount_note, confirmed
         FROM sale_events
         ORDER BY starts_at ASC
       `,
       sql`
-        SELECT id, brand_slug, description, code, percent_off, amount_off_cents, applies_to, has_exclusions, ends_at
+        SELECT id, brand_slug, description, code, percent_off, amount_off_cents, applies_to
         FROM brand_promos
         WHERE active = TRUE AND starts_at <= NOW() AND ends_at >= NOW()
         ORDER BY ends_at ASC
-      `,
-      sql`
-        SELECT count(*) FILTER (WHERE classification_status = 'unclassified')::int AS cnt
-        FROM products
       `,
     ]);
 
@@ -73,9 +64,7 @@ export default async function SaleCalendarPage() {
       startsAt: new Date(String(r.starts_at)).toISOString(),
       endsAt: new Date(String(r.ends_at)).toISOString(),
       typicalDiscountNote: String(r.typical_discount_note ?? ""),
-      triggersHighFrequency: Boolean(r.triggers_high_frequency),
       confirmed: Boolean(r.confirmed),
-      confirmedAt: r.confirmed_at ? new Date(String(r.confirmed_at)).toISOString() : null,
     }));
 
     activePromos = promoRows.map((r) => ({
@@ -86,11 +75,7 @@ export default async function SaleCalendarPage() {
       percentOff: r.percent_off !== null ? Number(r.percent_off) : null,
       amountOffCents: r.amount_off_cents !== null ? Number(r.amount_off_cents) : null,
       appliesTo: String(r.applies_to ?? "Sitewide"),
-      hasExclusions: Boolean(r.has_exclusions),
-      endsAt: new Date(String(r.ends_at)).toISOString(),
     }));
-
-    unclassifiedCount = Number(countRows[0]?.cnt ?? 0);
   }
 
   const now = Date.now();
@@ -102,82 +87,60 @@ export default async function SaleCalendarPage() {
 
   return (
     <div className="min-h-screen flex flex-col bg-white text-[#0F172A]">
-      <SiteHeader
-        source={sql ? "postgres" : "demo-fallback"}
-        isDemoData={!sql}
-        unclassifiedCount={unclassifiedCount}
-        activeNav="calendar"
-      />
+      <SiteHeader activeNav="calendar" />
 
       <main className="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-10">
         <header className="space-y-1.5 border-b border-[#E2E8F0] pb-6">
-          <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#1D4ED8]">
-            <Calendar className="w-3.5 h-3.5" />
-            Sale Schedule
-          </div>
           <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-[#0F172A]">
-            Menswear Sale Calendar
+            Sale Calendar
           </h1>
           <p className="text-sm text-[#475569]">
-            Seasonal markdown windows across tracked menswear brands.
+            Major seasonal markdown windows across tracked menswear brands.
           </p>
         </header>
 
         {/* Live Now */}
         <section className="space-y-4">
-          <div className="flex items-center gap-2">
-            <Radio className="w-4 h-4 text-[#1D4ED8]" />
-            <h2 className="font-serif text-xl font-semibold text-[#0F172A]">
-              Active Now ({liveEvents.length})
-            </h2>
-          </div>
+          <h2 className="font-serif text-xl font-semibold text-[#0F172A]">
+            Active Now ({liveEvents.length})
+          </h2>
 
           {liveEvents.length === 0 ? (
             <p className="text-sm text-[#64748B]">
-              No major seasonal sale windows are active today. Regular price tracking continues.
+              No major seasonal sale windows are running today.
             </p>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div className="divide-y divide-[#E2E8F0] border-t border-[#E2E8F0]">
               {liveEvents.map((ev) => {
                 const brand = ev.brandSlug ? BRAND_BY_SLUG[ev.brandSlug] : null;
                 return (
                   <div
                     key={ev.id}
-                    className="rounded-xl border border-[#BFDBFE] bg-[#F8FAFC] p-5 space-y-2.5"
+                    className="py-5 flex flex-col sm:flex-row sm:items-start justify-between gap-3"
                   >
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="space-y-1">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="inline-flex items-center rounded-full bg-[#1D4ED8] px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-white">
-                            Live
-                          </span>
-                          {ev.confirmed && (
-                            <span className="inline-flex items-center gap-1 text-xs font-medium text-[#1D4ED8]">
-                              <CheckCircle2 className="w-3.5 h-3.5" />
-                              Confirmed
-                            </span>
-                          )}
-                        </div>
+                    <div className="space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="rounded-sm bg-[#1D4ED8] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-white">
+                          Live
+                        </span>
                         <h3 className="font-serif text-lg font-semibold text-[#0F172A]">
                           {ev.name}
                         </h3>
+                        <span className="text-xs text-[#64748B]">
+                          · {brand ? brand.name : "Market-wide"}
+                        </span>
                       </div>
-                    </div>
-                    <div className="text-xs font-medium text-[#475569] tabular-nums">
-                      {formatDateRange(ev.startsAt, ev.endsAt)} ·{" "}
-                      {brand ? brand.name : "Market-wide"}
-                    </div>
-                    <p className="text-sm text-[#475569] leading-relaxed">
-                      {ev.typicalDiscountNote}
-                    </p>
-                    <div className="pt-1">
+                      <p className="text-sm text-[#475569]">{ev.typicalDiscountNote}</p>
                       <Link
                         href={brand ? `/?brands=${brand.slug}` : "/"}
-                        className="inline-flex items-center gap-1 text-xs font-semibold text-[#1D4ED8] hover:underline"
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-[#1D4ED8] hover:underline pt-1"
                       >
                         Browse Deal Desk
                         <ArrowRight className="w-3.5 h-3.5" />
                       </Link>
+                    </div>
+                    <div className="text-xs font-medium text-[#0F2942] tabular-nums shrink-0">
+                      {formatDateRange(ev.startsAt, ev.endsAt)}
                     </div>
                   </div>
                 );
@@ -188,26 +151,26 @@ export default async function SaleCalendarPage() {
 
         {/* Active Checkout Promos */}
         {activePromos.length > 0 && (
-          <section className="space-y-4 pt-2 border-t border-[#E2E8F0]">
-            <div className="flex items-center gap-2 pt-4">
-              <Tag className="w-4 h-4 text-[#1D4ED8]" />
-              <h2 className="font-serif text-xl font-semibold text-[#0F172A]">
-                Active Checkout Promos ({activePromos.length})
-              </h2>
-            </div>
+          <section className="space-y-3 pt-4 border-t border-[#E2E8F0]">
+            <h2 className="font-serif text-xl font-semibold text-[#0F172A]">
+              Active Checkout Codes ({activePromos.length})
+            </h2>
             <div className="divide-y divide-[#E2E8F0]">
               {activePromos.map((pr) => {
                 const brand = BRAND_BY_SLUG[pr.brandSlug];
                 return (
-                  <div key={pr.id} className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div
+                    key={pr.id}
+                    className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+                  >
                     <div className="space-y-1">
                       <div className="flex items-center gap-2.5">
                         <span className="font-semibold text-sm text-[#0F172A]">
                           {brand?.name ?? pr.brandSlug}
                         </span>
                         {pr.code && (
-                          <span className="rounded bg-[#EFF6FF] px-2 py-0.5 text-xs font-semibold text-[#1D4ED8]">
-                            Code: {pr.code}
+                          <span className="rounded-sm bg-[#EFF6FF] px-2 py-0.5 text-xs font-semibold text-[#1D4ED8]">
+                            {pr.code}
                           </span>
                         )}
                       </div>
@@ -225,14 +188,11 @@ export default async function SaleCalendarPage() {
           </section>
         )}
 
-        {/* Upcoming Events (Clean borderless list with hairline dividers) */}
-        <section className="space-y-3 pt-2 border-t border-[#E2E8F0]">
-          <div className="flex items-center gap-2 pt-4">
-            <Clock className="w-4 h-4 text-[#0F2942]" />
-            <h2 className="font-serif text-xl font-semibold text-[#0F172A]">
-              Upcoming Sales ({upcomingEvents.length})
-            </h2>
-          </div>
+        {/* Upcoming Events */}
+        <section className="space-y-3 pt-4 border-t border-[#E2E8F0]">
+          <h2 className="font-serif text-xl font-semibold text-[#0F172A]">
+            Upcoming Sales ({upcomingEvents.length})
+          </h2>
 
           <div className="divide-y divide-[#E2E8F0]">
             {upcomingEvents.map((ev) => {
@@ -242,17 +202,11 @@ export default async function SaleCalendarPage() {
                   key={ev.id}
                   className="py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2"
                 >
-                  <div className="space-y-1">
+                  <div className="space-y-0.5">
                     <div className="flex flex-wrap items-center gap-2">
                       <h3 className="font-semibold text-sm sm:text-base text-[#0F172A]">
                         {ev.name}
                       </h3>
-                      {ev.confirmed && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-[#EFF6FF] px-2 py-0.5 text-[11px] font-medium text-[#1D4ED8]">
-                          <CheckCircle2 className="w-3 h-3" />
-                          Confirmed
-                        </span>
-                      )}
                       <span className="text-xs text-[#64748B]">
                         {brand ? brand.name : "Market-wide"}
                       </span>
@@ -269,8 +223,8 @@ export default async function SaleCalendarPage() {
         </section>
 
         {pastEvents.length > 0 && (
-          <section className="space-y-3 pt-2 border-t border-[#E2E8F0]">
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-[#64748B] pt-4">
+          <section className="space-y-3 pt-4 border-t border-[#E2E8F0]">
+            <h2 className="text-xs font-semibold uppercase tracking-wider text-[#64748B]">
               Recent Past Events ({pastEvents.length})
             </h2>
             <div className="divide-y divide-[#F1F5F9]">

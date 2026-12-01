@@ -3,14 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import {
-  Briefcase,
-  AlertCircle,
-  ExternalLink,
-  CheckCircle2,
-  SlidersHorizontal,
-  RefreshCw,
-} from "lucide-react";
+import { ExternalLink, RefreshCw } from "lucide-react";
 import {
   KIT_BUDGET_TIERS,
   type BudgetTierId,
@@ -81,23 +74,23 @@ export function InterviewKitsClient({
                 setTier(t.id);
                 void recompute({ tier: t.id, topSize, bottomSize, jacketSize, shoeSize, beltSize });
               }}
-              className={`text-left rounded-xl p-4 border transition-colors ${
+              className={`text-left rounded-sm p-4 border transition-colors ${
                 active
                   ? "bg-[#0F2942] text-white border-[#0F2942]"
-                  : "bg-white text-[#0F172A] border-[#E2E8F0] hover:border-[#93C5FD]"
+                  : "bg-white text-[#0F172A] border-[#E2E8F0] hover:border-[#1D4ED8]"
               }`}
             >
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex items-baseline justify-between gap-2">
                 <span className="font-serif text-lg font-semibold">{t.label}</span>
                 <span
-                  className={`text-xs font-semibold px-2.5 py-0.5 rounded-full tabular-nums ${
-                    active ? "bg-[#1D4ED8] text-white" : "bg-[#EFF6FF] text-[#1D4ED8]"
+                  className={`text-xs font-semibold tabular-nums ${
+                    active ? "text-[#93C5FD]" : "text-[#1D4ED8]"
                   }`}
                 >
-                  Up to {formatCurrency(t.budgetCapCents)}
+                  Under {formatCurrency(t.budgetCapCents)}
                 </span>
               </div>
-              <p className={`text-xs mt-1.5 ${active ? "text-[#CBD5E1]" : "text-[#64748B]"}`}>
+              <p className={`text-xs mt-1 ${active ? "text-[#CBD5E1]" : "text-[#64748B]"}`}>
                 {t.subtitle}
               </p>
             </button>
@@ -105,17 +98,16 @@ export function InterviewKitsClient({
         })}
       </div>
 
-      {/* Size Filters (open horizontal row, no heavy box) */}
+      {/* Size Filters */}
       <div className="border-y border-[#E2E8F0] py-4 space-y-3">
         <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#64748B]">
-            <SlidersHorizontal className="w-3.5 h-3.5" />
-            Size Filters
-          </div>
+          <span className="text-xs font-semibold uppercase tracking-wider text-[#64748B]">
+            Filter by Size
+          </span>
           {loading && (
             <span className="inline-flex items-center gap-1.5 text-xs text-[#1D4ED8]">
               <RefreshCw className="w-3 h-3 animate-spin" />
-              Updating kit...
+              Updating...
             </span>
           )}
         </div>
@@ -169,13 +161,11 @@ export function InterviewKitsClient({
             },
           ].map((f) => (
             <div key={f.label}>
-              <label className="block text-[11px] font-medium text-[#64748B] mb-1">
-                {f.label}
-              </label>
+              <label className="block text-xs text-[#64748B] mb-1">{f.label}</label>
               <select
                 value={f.value}
                 onChange={(e) => f.onChange(e.target.value)}
-                className="w-full rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-xs text-[#0F172A] focus:border-[#1D4ED8] focus:outline-none"
+                className="w-full rounded-sm border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-xs text-[#0F172A] focus:border-[#1D4ED8] focus:outline-none"
               >
                 <option value="">Any in-stock</option>
                 {f.options.map((s) => (
@@ -189,101 +179,71 @@ export function InterviewKitsClient({
         </div>
       </div>
 
-      {/* Inline Summary Strip (no 4 boxes) */}
+      {/* Inline Summary */}
       <div className="flex flex-wrap items-center gap-x-8 gap-y-3">
         <div>
-          <div className="text-xs text-[#64748B]">Kit Total</div>
+          <div className="text-xs text-[#64748B]">Outfit Total</div>
           <div className="font-serif text-2xl font-semibold text-[#0F172A] tabular-nums">
             {formatCurrency(kit.totalPriceCents)}
           </div>
           <div className="text-xs text-[#1D4ED8]">
-            {formatCurrency(kit.remainingBudgetCents)} under cap
+            {formatCurrency(kit.remainingBudgetCents)} under budget
           </div>
         </div>
         <div className="h-10 w-px bg-[#E2E8F0]" />
         <div>
-          <div className="text-xs text-[#64748B]">Required Slots</div>
+          <div className="text-xs text-[#64748B]">Pieces Included</div>
           <div className="font-serif text-2xl font-semibold text-[#0F172A] tabular-nums">
-            {kit.requiredFilledCount} / {kit.requiredTotalCount}
+            {kit.filledCount} / {kit.totalSlots}
           </div>
-          <div className="text-xs text-[#64748B]">{kit.filledCount} total incl. belt</div>
+          <div className="text-xs text-[#64748B]">
+            {kit.requiredFilledCount} of {kit.requiredTotalCount} core pieces
+          </div>
         </div>
         <div className="h-10 w-px bg-[#E2E8F0]" />
         <div>
-          <div className="text-xs text-[#64748B]">Avg Deal Score</div>
+          <div className="text-xs text-[#64748B]">Avg Score</div>
           <div className="font-serif text-2xl font-semibold text-[#0F172A] tabular-nums">
             {kit.averageDealScore} / 100
           </div>
-          <div className="text-xs text-[#64748B]">{kit.totalDealScore} total pts</div>
-        </div>
-        <div className="h-10 w-px bg-[#E2E8F0]" />
-        <div>
-          <div className="text-xs text-[#64748B]">Brands</div>
-          <div className="font-serif text-2xl font-semibold text-[#0F172A] tabular-nums">
-            {Object.keys(kit.brandCounts).length}
+          <div className="text-xs text-[#64748B]">
+            {Object.keys(kit.brandCounts).length} brands
           </div>
-          <div className="text-xs text-[#64748B]">Max {kit.maxItemsPerBrand} / brand</div>
         </div>
       </div>
 
-      {/* Graceful Degradation Notice */}
       {kit.degraded && (
-        <div className="rounded-lg bg-[#EFF6FF] p-4 flex items-start gap-3 text-xs text-[#0F2942]">
-          <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-[#1D4ED8]" />
-          <div>
-            <strong>Partial kit:</strong> One or more slots lacked compliant in-stock inventory
-            under this budget cap. Office Rack leaves those slots open rather than relaxing
-            formality or color rules.
-          </div>
-        </div>
+        <p className="text-xs text-[#475569] border border-[#E2E8F0] bg-[#F8FAFC] p-3.5">
+          Some pieces could not be filled in the selected size or budget without breaking color or
+          formality pairing. Try relaxing a size filter or selecting a higher budget tier.
+        </p>
       )}
 
       {/* Slot Rows */}
       <div className="divide-y divide-[#E2E8F0] border-t border-[#E2E8F0]">
         {kit.slots.map((entry) => (
           <div key={entry.slot.id} className="py-6 space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
               <div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <Briefcase className="w-4 h-4 text-[#1D4ED8]" />
-                  <h2 className="font-serif text-lg font-semibold text-[#0F172A]">
-                    {entry.slot.label}
-                  </h2>
-                  <span className="text-xs text-[#64748B]">
-                    {entry.slot.required ? "Required" : "Optional"} · {entry.minFormality}+
-                  </span>
-                </div>
+                <h2 className="font-serif text-lg font-semibold text-[#0F172A]">
+                  {entry.slot.label}
+                  {!entry.slot.required && (
+                    <span className="ml-2 text-xs font-normal text-[#64748B]">(Optional)</span>
+                  )}
+                </h2>
                 <p className="text-xs text-[#64748B] mt-0.5">{entry.slot.description}</p>
               </div>
-              <div className="flex items-center gap-3 self-start sm:self-center">
-                <Link
-                  href={`/?categories=${entry.slot.categories.join(",")}`}
-                  className="text-xs font-medium text-[#1D4ED8] hover:underline"
-                >
-                  Browse options →
-                </Link>
-                <span
-                  className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium ${
-                    entry.status === "filled"
-                      ? "bg-[#EFF6FF] text-[#1D4ED8]"
-                      : "bg-[#F1F5F9] text-[#64748B]"
-                  }`}
-                >
-                  {entry.status === "filled" ? (
-                    <>
-                      <CheckCircle2 className="w-3.5 h-3.5" />
-                      Selected ({entry.eligibleCount} eligible)
-                    </>
-                  ) : (
-                    "Not enough inventory yet"
-                  )}
-                </span>
-              </div>
+              <Link
+                href={`/?categories=${entry.slot.categories.join(",")}`}
+                className="text-xs font-medium text-[#1D4ED8] hover:underline self-start sm:self-center"
+              >
+                Browse options →
+              </Link>
             </div>
 
             {entry.item ? (
               <div className="flex flex-col sm:flex-row gap-5 items-start">
-                <div className="relative w-28 h-32 rounded-lg bg-[#F8FAFC] overflow-hidden shrink-0">
+                <div className="relative w-28 h-32 bg-[#F8FAFC] overflow-hidden shrink-0">
                   {entry.item.imageUrl ? (
                     <Image
                       src={entry.item.imageUrl}
@@ -294,26 +254,25 @@ export function InterviewKitsClient({
                     />
                   ) : (
                     <div className="w-full h-full flex items-center justify-center text-xs text-[#94A3B8]">
-                      {entry.item.brandCode}
+                      {entry.item.brandName}
                     </div>
                   )}
                 </div>
 
                 <div className="flex-1 min-w-0 space-y-2">
-                  <div className="flex flex-wrap items-center gap-2 text-xs text-[#64748B]">
-                    <span className="font-semibold text-[#1D4ED8]">{entry.item.brandName}</span>
-                    {entry.item.subcategory && <span>· {entry.item.subcategory}</span>}
-                    {entry.matchedColor && <span>· {entry.matchedColor}</span>}
+                  <div>
+                    <Link
+                      href={`/p/${entry.item.slug}`}
+                      className="block font-serif text-lg font-semibold text-[#0F172A] hover:text-[#1D4ED8]"
+                    >
+                      {entry.item.name}
+                    </Link>
+                    <div className="flex flex-wrap items-center gap-2 text-xs text-[#64748B] mt-0.5">
+                      <span className="font-semibold text-[#1D4ED8]">{entry.item.brandName}</span>
+                      {entry.matchedColor && <span>· {entry.matchedColor}</span>}
+                      <span>· Score {entry.item.dealScore}</span>
+                    </div>
                   </div>
-
-                  <Link
-                    href={`/p/${entry.item.slug}`}
-                    className="block font-serif text-lg font-semibold text-[#0F172A] hover:text-[#1D4ED8]"
-                  >
-                    {entry.item.name}
-                  </Link>
-
-                  <p className="text-xs text-[#475569]">{entry.selectionReason}</p>
 
                   <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
                     <div className="flex items-baseline gap-2">
@@ -327,18 +286,18 @@ export function InterviewKitsClient({
                       )}
                     </div>
 
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-4">
                       <Link
                         href={`/p/${entry.item.slug}`}
-                        className="text-xs font-semibold text-[#1D4ED8] hover:underline"
+                        className="text-xs font-medium text-[#475569] hover:text-[#1D4ED8]"
                       >
-                        Price chart →
+                        Price history →
                       </Link>
                       <a
                         href={`/go/${entry.item.id}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 rounded-lg bg-[#0F2942] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#1D4ED8] transition-colors"
+                        className="inline-flex items-center gap-1.5 rounded-sm bg-[#0F2942] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#1D4ED8] transition-colors"
                       >
                         Shop at {entry.item.brandName}
                         <ExternalLink className="w-3 h-3" />

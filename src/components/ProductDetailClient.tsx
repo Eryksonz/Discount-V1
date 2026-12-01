@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight, Bell, Bookmark, CheckCircle2, Clock, Tag } from "lucide-react";
+import { ArrowUpRight, Bookmark, CheckCircle2, Tag } from "lucide-react";
 import type { AlertsMode } from "@config/app";
 import { DEAL_THRESHOLDS } from "@config/deal-thresholds";
 import type { ProductFeedItem } from "@/lib/catalog/repository";
@@ -15,6 +15,14 @@ import { PriceHistoryChart } from "./PriceHistoryChart";
 interface ProductDetailClientProps {
   product: ProductFeedItem;
   alertsMode?: AlertsMode;
+}
+
+function getDiscountBlueClasses(pctOff: number): string {
+  if (pctOff >= 56) return "bg-[#0F2942] text-white";
+  if (pctOff >= 41) return "bg-[#2563EB] text-white";
+  if (pctOff >= 26) return "bg-[#93C5FD] text-[#1E3A8A]";
+  if (pctOff >= 10) return "bg-[#DBEAFE] text-[#1D4ED8]";
+  return "bg-[#F0F9FF] text-[#0369A1]";
 }
 
 export function ProductDetailClient({
@@ -74,9 +82,8 @@ export function ProductDetailClient({
 
   return (
     <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10">
-      {/* Breadcrumb */}
       <nav className="flex flex-wrap items-center gap-2 text-xs text-[#64748B]">
-        <Link href="/" className="text-[#1D4ED8] font-medium hover:underline">
+        <Link href="/" className="text-[#1D4ED8] hover:underline">
           ← Deal Desk
         </Link>
         <span>/</span>
@@ -89,7 +96,7 @@ export function ProductDetailClient({
         )}
       </nav>
 
-      {/* Top Grid: Uncropped Garment Visual + Clean Open Pricing */}
+      {/* Top Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-[380px_1fr] gap-8 items-start">
         <div className="space-y-3">
           <GarmentEditorialVisual
@@ -107,76 +114,88 @@ export function ProductDetailClient({
           <button
             type="button"
             onClick={() => toggle(product.id)}
-            className={`w-full inline-flex items-center justify-center gap-2 rounded-lg border px-4 py-2.5 text-xs font-semibold transition-colors ${
+            className={`w-full inline-flex items-center justify-center gap-2 rounded-sm border px-4 py-2 text-xs font-semibold transition-colors ${
               saved
                 ? "bg-[#EFF6FF] text-[#1D4ED8] border-[#93C5FD]"
                 : "bg-white text-[#0F2942] border-[#CBD5E1] hover:border-[#1D4ED8]"
             }`}
           >
-            <Bookmark className={`w-4 h-4 ${saved ? "fill-[#1D4ED8]" : ""}`} />
+            <Bookmark className={`w-3.5 h-3.5 ${saved ? "fill-[#1D4ED8]" : ""}`} />
             {saved ? "Saved in Watchlist" : "Save to Watchlist"}
           </button>
         </div>
 
         <div className="space-y-5">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <span className="text-sm font-semibold text-[#1D4ED8]">{product.brandName}</span>
-            <span className="rounded-full px-2.5 py-0.5 text-xs font-medium bg-[#F1F5F9] text-[#0F2942]">
-              {isBuildingHistory
-                ? `Building history (${product.historyDays}/${DEAL_THRESHOLDS.minHistoryDays}d)`
-                : product.dealLabel}
-            </span>
-            <span className="ml-auto text-xs font-semibold rounded-full bg-[#0F2942] text-white px-3 py-1 tabular-nums">
-              Score {product.dealScore}/100
-            </span>
+          {/* Heading: Clothing Item -> Brand -> Score */}
+          <div className="space-y-1.5">
+            <div className="flex items-start justify-between gap-4">
+              <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-[#0F172A] leading-tight">
+                {product.name}
+              </h1>
+              <span className="shrink-0 text-xs font-semibold border border-[#E2E8F0] px-2.5 py-1 rounded-sm text-[#0F2942] tabular-nums">
+                Score {product.dealScore}
+              </span>
+            </div>
+            <div className="flex flex-wrap items-center gap-3 text-sm text-[#475569]">
+              <span className="font-semibold text-[#1D4ED8]">{product.brandName}</span>
+              {!isBuildingHistory && <span>· {product.dealLabel}</span>}
+              {isBuildingHistory && (
+                <span className="text-xs text-[#64748B]">
+                  · {product.historyDays}d of price history
+                </span>
+              )}
+            </div>
           </div>
 
-          <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-[#0F172A] leading-tight">
-            {product.name}
-          </h1>
-
-          {/* Open Price Comparison Row (minimal hairlines instead of nested boxes) */}
+          {/* Open Price Summary */}
           <div className="border-y border-[#E2E8F0] py-4 grid grid-cols-1 sm:grid-cols-3 gap-5">
             <div>
               <div className="text-xs text-[#64748B]">Current Price</div>
-              <div className="mt-1 flex items-baseline gap-2">
+              <div className="mt-1 flex flex-wrap items-baseline gap-2">
                 <span className="text-3xl font-bold text-[#0F172A] tabular-nums">
                   {formatCurrency(product.currentPriceCents, product.currency)}
                 </span>
                 {!isBuildingHistory && product.pctBelowMedian > 0 && (
-                  <span className="text-sm font-semibold text-[#1D4ED8] tabular-nums">
+                  <span
+                    className={`rounded-sm px-2 py-0.5 text-xs font-semibold tabular-nums ${getDiscountBlueClasses(product.pctBelowMedian)}`}
+                  >
                     {formatSignedPct(product.pctBelowMedian)}
                   </span>
                 )}
               </div>
-              <div className="text-xs text-[#64748B] mt-0.5">
-                {isBuildingHistory
-                  ? "Building 21d baseline"
-                  : `vs. ${formatCurrency(product.median90dCents)} 90d median`}
-              </div>
+              {!isBuildingHistory && (
+                <div className="text-xs text-[#64748B] mt-0.5">
+                  vs. {formatCurrency(product.median90dCents)} 90-day median
+                </div>
+              )}
             </div>
 
             <div className="sm:border-l sm:border-[#E2E8F0] sm:pl-5">
-              <div className="text-xs text-[#64748B]">Brand-Listed</div>
-              <div className="mt-1 text-xl text-[#94A3B8] line-through tabular-nums">
-                {formatCurrency(product.originalPriceCents, product.currency)}
+              <div className="text-xs text-[#64748B]">Brand List Price</div>
+              <div className="mt-1 flex items-baseline gap-2">
+                <span className="text-xl text-[#94A3B8] line-through tabular-nums">
+                  {formatCurrency(product.originalPriceCents, product.currency)}
+                </span>
+                {hasBrandMarkdown && (
+                  <span
+                    className={`rounded-sm px-2 py-0.5 text-xs font-semibold tabular-nums ${getDiscountBlueClasses(Math.round(product.pctBelowOriginal))}`}
+                  >
+                    {Math.round(product.pctBelowOriginal)}% off
+                  </span>
+                )}
               </div>
-              <div className="text-xs text-[#64748B] mt-0.5">
-                {hasBrandMarkdown
-                  ? `${Math.round(product.pctBelowOriginal)}% below list price`
-                  : "Retailer reference price"}
-              </div>
+              <div className="text-xs text-[#64748B] mt-0.5">Retailer reference</div>
             </div>
 
             <div className="sm:border-l sm:border-[#E2E8F0] sm:pl-5 space-y-1 text-xs tabular-nums">
               <div className="flex justify-between">
-                <span className="text-[#64748B]">30d Median</span>
+                <span className="text-[#64748B]">30-Day Median</span>
                 <span className="font-semibold text-[#0F172A]">
                   {formatCurrency(product.median30dCents)}
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-[#64748B]">90d Low</span>
+                <span className="text-[#64748B]">90-Day Low</span>
                 <span className="font-semibold text-[#1D4ED8]">
                   {formatCurrency(product.low90dCents)}
                 </span>
@@ -196,12 +215,12 @@ export function ProductDetailClient({
             </div>
           </div>
 
-          {/* Active Checkout Promo */}
+          {/* Active Promo */}
           {product.activePromo && (
-            <div className="rounded-lg bg-[#EFF6FF] p-3.5 text-xs text-[#0F2942] space-y-1">
+            <div className="border border-[#BFDBFE] bg-[#F8FAFC] p-3.5 text-xs text-[#0F2942] space-y-1">
               <div className="flex items-center gap-1.5 font-semibold text-[#1D4ED8]">
                 <Tag className="w-3.5 h-3.5" />
-                Active Checkout Promo ({product.activePromo.appliesTo})
+                Checkout Promo ({product.activePromo.appliesTo})
               </div>
               <p>{formatPromoLine(product.activePromo)}</p>
               {estAfterPromo !== null && (
@@ -212,44 +231,31 @@ export function ProductDetailClient({
             </div>
           )}
 
-          {/* Active Sale Event Note */}
           {product.activeSaleEvent && (
             <p className="text-xs text-[#475569]">
-              <strong className="text-[#1D4ED8]">{product.activeSaleEvent.name}:</strong> Prices
-              reflect a sitewide sale. Compare against price history, not brand list price.
+              <strong className="text-[#0F2942]">{product.activeSaleEvent.name}:</strong> Sitewide
+              sale active. Check the price chart below against prior snapshots.
             </p>
           )}
 
-          <p className="text-sm text-[#475569] leading-relaxed">{product.dealBlurb}</p>
-          {product.dataNote && (
-            <p className="text-xs text-[#475569] pl-3 border-l-2 border-[#93C5FD]">
-              {product.dataNote}
-            </p>
-          )}
-
-          {/* Direct Outbound Retailer CTA */}
+          {/* Direct Outbound CTA */}
           <div className="flex flex-wrap items-center gap-4 pt-1">
             <a
               href={`/go/${product.id}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-lg bg-[#0F2942] hover:bg-[#1D4ED8] px-5 py-3 text-sm font-semibold text-white transition-colors"
+              className="inline-flex items-center gap-2 rounded-sm bg-[#0F2942] hover:bg-[#1D4ED8] px-5 py-2.5 text-sm font-semibold text-white transition-colors"
             >
               <span>Buy on {product.brandName}</span>
               <ArrowUpRight className="w-4 h-4" />
             </a>
-            <div className="text-xs text-[#64748B] space-y-0.5">
-              <div className="flex items-center gap-1">
-                <Clock className="w-3.5 h-3.5" />
-                <span>Checked {formatRelativeTime(product.lastCheckedAt)}</span>
-              </div>
-              <div>
-                Direct link, no affiliate tracking. Checkout is on {product.brandName}&apos;s site.
-              </div>
+            <div className="text-xs text-[#64748B]">
+              Checked {formatRelativeTime(product.lastCheckedAt)} · Direct link to{" "}
+              {product.brandName}
             </div>
           </div>
 
-          {/* Available Sizes & Colors (open, borderless) */}
+          {/* Sizes & Colors */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-3 border-t border-[#E2E8F0]">
             <div>
               <div className="text-xs font-semibold text-[#64748B] mb-2">
@@ -260,44 +266,38 @@ export function ProductDetailClient({
                   product.sizes.map((s) => (
                     <span
                       key={s}
-                      className="rounded-md bg-[#F8FAFC] border border-[#E2E8F0] px-2 py-0.5 text-xs text-[#0F172A]"
+                      className="rounded-sm border border-[#E2E8F0] px-2 py-0.5 text-xs text-[#0F172A]"
                     >
                       {s}
                     </span>
                   ))
                 ) : (
-                  <span className="text-xs text-[#B91C1C]">Currently out of stock</span>
+                  <span className="text-xs text-[#B91C1C]">Out of stock</span>
                 )}
               </div>
             </div>
             <div>
-              <div className="text-xs font-semibold text-[#64748B] mb-2">
-                Occasions &amp; Colors
-              </div>
+              <div className="text-xs font-semibold text-[#64748B] mb-2">Colors</div>
               <div className="flex flex-wrap gap-1.5">
-                {product.occasions.map((occ) => (
-                  <span
-                    key={occ}
-                    className="rounded-full bg-[#EFF6FF] px-2.5 py-0.5 text-xs font-medium text-[#1D4ED8]"
-                  >
-                    {occ}
-                  </span>
-                ))}
-                {product.colors.map((c) => (
-                  <span
-                    key={c}
-                    className="rounded-full bg-[#F1F5F9] px-2.5 py-0.5 text-xs text-[#475569]"
-                  >
-                    {c}
-                  </span>
-                ))}
+                {product.colors.length > 0 ? (
+                  product.colors.map((c) => (
+                    <span
+                      key={c}
+                      className="rounded-sm bg-[#F8FAFC] border border-[#E2E8F0] px-2 py-0.5 text-xs text-[#475569]"
+                    >
+                      {c}
+                    </span>
+                  ))
+                ) : (
+                  <span className="text-xs text-[#94A3B8]">Not listed</span>
+                )}
               </div>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Interactive Step Price Chart */}
+      {/* Price Chart */}
       <PriceHistoryChart
         snapshots={product.sparkline}
         currentPriceCents={product.currentPriceCents}
@@ -307,79 +307,68 @@ export function ProductDetailClient({
         historyDays={product.historyDays}
       />
 
-      {/* Two-Column Bottom: Score Breakdown + Watchlist Target */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 pt-6 border-t border-[#E2E8F0]">
-        <section className="space-y-4">
+      {/* Score Breakdown Table + Watchlist Target */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 pt-6 border-t border-[#E2E8F0]">
+        <section className="space-y-3">
           <h2 className="font-serif text-xl font-semibold text-[#0F172A]">
-            Deal Score Breakdown ({product.dealScoreBreakdown.total} / 100)
+            Deal Score ({product.dealScoreBreakdown.total} / 100)
           </h2>
-          <div className="space-y-3 text-xs">
-            {[
-              {
-                label: "Below 90-day median (unlocks at 21d history)",
-                val: product.dealScoreBreakdown.belowMedian,
-                max: 45,
-              },
-              {
-                label: "Below brand-listed price",
-                val: product.dealScoreBreakdown.belowOriginal,
-                max: 20,
-              },
-              {
-                label: "Recency of latest price drop",
-                val: product.dealScoreBreakdown.recency,
-                max: 20,
-              },
-              {
-                label: "Stock & size depth",
-                val: product.dealScoreBreakdown.stock,
-                max: 15,
-              },
-            ].map((row) => (
-              <div key={row.label} className="space-y-1">
-                <div className="flex justify-between">
-                  <span className="text-[#475569]">{row.label}</span>
-                  <span className="font-semibold text-[#0F172A] tabular-nums">
+          <table className="w-full text-xs">
+            <tbody className="divide-y divide-[#F1F5F9]">
+              {[
+                {
+                  label: "Below 90-day median (requires 21 days of history)",
+                  val: product.dealScoreBreakdown.belowMedian,
+                  max: 45,
+                },
+                {
+                  label: "Below brand list price",
+                  val: product.dealScoreBreakdown.belowOriginal,
+                  max: 20,
+                },
+                {
+                  label: "Recent price drop",
+                  val: product.dealScoreBreakdown.recency,
+                  max: 20,
+                },
+                {
+                  label: "Size availability",
+                  val: product.dealScoreBreakdown.stock,
+                  max: 15,
+                },
+              ].map((row) => (
+                <tr key={row.label}>
+                  <td className="py-2.5 text-[#475569]">{row.label}</td>
+                  <td className="py-2.5 text-right font-semibold text-[#0F172A] tabular-nums">
                     {row.val} / {row.max}
-                  </span>
-                </div>
-                <div className="h-1.5 w-full rounded-full bg-[#F1F5F9] overflow-hidden">
-                  <div
-                    className="h-full bg-[#1D4ED8] rounded-full"
-                    style={{ width: `${Math.round((row.val / row.max) * 100)}%` }}
-                  />
-                </div>
-              </div>
-            ))}
-          </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </section>
 
-        {/* Price-Drop Target Section */}
         <section className="space-y-3">
-          <div className="flex items-center gap-2">
-            <Bell className="w-4 h-4 text-[#1D4ED8]" />
-            <h2 className="font-serif text-xl font-semibold text-[#0F172A]">
-              {alertsMode === "email" ? "Set a Price-Drop Alert" : "Watchlist Price Target"}
-            </h2>
-          </div>
+          <h2 className="font-serif text-xl font-semibold text-[#0F172A]">
+            {alertsMode === "email" ? "Price-Drop Alert" : "Watchlist Price Target"}
+          </h2>
 
           {alertsMode === "local" ? (
             <>
               <p className="text-xs text-[#64748B]">
-                Saved in your browser with no account required. Items meeting your target highlight
-                automatically on{" "}
-                <Link href="/watchlist" className="font-medium text-[#1D4ED8] hover:underline">
-                  /watchlist
+                Saved in your browser. Items at or below your target appear highlighted on{" "}
+                <Link href="/watchlist" className="text-[#1D4ED8] hover:underline">
+                  Watchlist
                 </Link>
                 .
               </p>
 
               {localTargetMet && savedTargetCents !== null && (
-                <div className="flex items-center gap-2 rounded-lg bg-[#EFF6FF] p-3 text-xs font-semibold text-[#1D4ED8]">
+                <div className="flex items-center gap-2 border border-[#BFDBFE] bg-[#EFF6FF] p-3 text-xs font-semibold text-[#1D4ED8]">
                   <CheckCircle2 className="w-4 h-4 shrink-0" />
                   <span>
                     Target met: {formatCurrency(product.currentPriceCents, product.currency)} is at
-                    or below your {formatCurrency(savedTargetCents, product.currency)} target.
+                    or below {formatCurrency(savedTargetCents, product.currency)}.
                   </span>
                 </div>
               )}
@@ -395,7 +384,7 @@ export function ProductDetailClient({
                   saveLocalTargetPrice(product.id, Math.round(num * 100));
                   setAlertStatus({
                     kind: "ok",
-                    text: `Saved $${Math.round(num)} target in your browser watchlist.`,
+                    text: `Saved $${Math.round(num)} target to your watchlist.`,
                   });
                 }}
                 className="space-y-3"
@@ -410,14 +399,14 @@ export function ProductDetailClient({
                     step="1"
                     value={targetPrice}
                     onChange={(e) => setTargetPrice(e.target.value)}
-                    className="w-full rounded-lg border border-[#CBD5E1] px-3 py-2 text-sm text-[#0F172A] tabular-nums focus:border-[#1D4ED8] focus:outline-none"
+                    className="w-full rounded-sm border border-[#CBD5E1] px-3 py-2 text-sm text-[#0F172A] tabular-nums focus:border-[#1D4ED8] focus:outline-none"
                   />
                 </div>
 
                 <div className="flex items-center gap-2">
                   <button
                     type="submit"
-                    className="flex-1 rounded-lg bg-[#1D4ED8] hover:bg-[#1E40AF] py-2.5 text-xs font-semibold text-white transition-colors"
+                    className="flex-1 rounded-sm bg-[#0F2942] hover:bg-[#1D4ED8] py-2 text-xs font-semibold text-white transition-colors"
                   >
                     {savedTargetCents !== null
                       ? `Update Target (${formatCurrency(savedTargetCents, product.currency)})`
@@ -430,7 +419,7 @@ export function ProductDetailClient({
                         saveLocalTargetPrice(product.id, null);
                         setAlertStatus({ kind: "ok", text: "Cleared target price." });
                       }}
-                      className="rounded-lg border border-[#CBD5E1] px-3 py-2.5 text-xs text-[#64748B] hover:text-[#B91C1C]"
+                      className="rounded-sm border border-[#CBD5E1] px-3 py-2 text-xs text-[#64748B] hover:text-[#B91C1C]"
                     >
                       Clear
                     </button>
@@ -438,15 +427,12 @@ export function ProductDetailClient({
                 </div>
 
                 {alertStatus.kind === "ok" && (
-                  <div className="flex items-start gap-2 rounded-lg bg-[#EFF6FF] p-2.5 text-xs text-[#1D4ED8]">
-                    <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
-                    <span>
-                      {alertStatus.text}{" "}
-                      <Link href="/watchlist" className="underline font-semibold">
-                        Open Watchlist →
-                      </Link>
-                    </span>
-                  </div>
+                  <p className="text-xs text-[#1D4ED8]">
+                    {alertStatus.text}{" "}
+                    <Link href="/watchlist" className="underline font-semibold">
+                      Open Watchlist →
+                    </Link>
+                  </p>
                 )}
                 {alertStatus.kind === "error" && (
                   <p className="text-xs text-[#B91C1C] font-medium">{alertStatus.text}</p>
@@ -462,10 +448,10 @@ export function ProductDetailClient({
                 <input
                   type="email"
                   required
-                  placeholder="you@university.edu"
+                  placeholder="you@example.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full rounded-lg border border-[#CBD5E1] px-3 py-2 text-sm text-[#0F172A] focus:border-[#1D4ED8] focus:outline-none"
+                  className="w-full rounded-sm border border-[#CBD5E1] px-3 py-2 text-sm text-[#0F172A] focus:border-[#1D4ED8] focus:outline-none"
                 />
               </div>
 
@@ -480,12 +466,12 @@ export function ProductDetailClient({
                     step="1"
                     value={targetPrice}
                     onChange={(e) => setTargetPrice(e.target.value)}
-                    className="w-full rounded-lg border border-[#CBD5E1] px-3 py-2 text-sm text-[#0F172A] tabular-nums"
+                    className="w-full rounded-sm border border-[#CBD5E1] px-3 py-2 text-sm text-[#0F172A] tabular-nums"
                   />
                 </div>
                 <div>
                   <label className="block text-xs font-medium text-[#475569] mb-1">
-                    Or % Below 90d Med.
+                    Or % Below Median
                   </label>
                   <input
                     type="number"
@@ -494,7 +480,7 @@ export function ProductDetailClient({
                     placeholder="e.g. 25"
                     value={targetDiscount}
                     onChange={(e) => setTargetDiscount(e.target.value)}
-                    className="w-full rounded-lg border border-[#CBD5E1] px-3 py-2 text-sm text-[#0F172A] tabular-nums"
+                    className="w-full rounded-sm border border-[#CBD5E1] px-3 py-2 text-sm text-[#0F172A] tabular-nums"
                   />
                 </div>
               </div>
@@ -502,16 +488,13 @@ export function ProductDetailClient({
               <button
                 type="submit"
                 disabled={alertStatus.kind === "saving"}
-                className="w-full rounded-lg bg-[#1D4ED8] hover:bg-[#1E40AF] py-2.5 text-xs font-semibold text-white transition-colors disabled:opacity-50"
+                className="w-full rounded-sm bg-[#0F2942] hover:bg-[#1D4ED8] py-2 text-xs font-semibold text-white transition-colors disabled:opacity-50"
               >
-                {alertStatus.kind === "saving" ? "Saving Alert..." : "Notify Me on Price Drop"}
+                {alertStatus.kind === "saving" ? "Saving..." : "Notify Me on Price Drop"}
               </button>
 
               {alertStatus.kind === "ok" && (
-                <div className="flex items-start gap-2 rounded-lg bg-[#EFF6FF] p-2.5 text-xs text-[#1D4ED8]">
-                  <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
-                  <span>{alertStatus.text}</span>
-                </div>
+                <p className="text-xs text-[#1D4ED8]">{alertStatus.text}</p>
               )}
               {alertStatus.kind === "error" && (
                 <p className="text-xs text-[#B91C1C] font-medium">{alertStatus.text}</p>
@@ -521,18 +504,18 @@ export function ProductDetailClient({
         </section>
       </div>
 
-      {/* Snapshot History Table */}
+      {/* Snapshot Log Table */}
       <section className="pt-6 border-t border-[#E2E8F0] overflow-x-auto space-y-3">
         <h2 className="font-serif text-xl font-semibold text-[#0F172A]">
-          Recorded Snapshots ({product.sparkline.length})
+          Price Log ({product.sparkline.length})
         </h2>
         <table className="w-full text-left text-xs">
           <thead className="text-[#64748B] border-b border-[#E2E8F0]">
             <tr>
-              <th className="py-2.5 pr-4 font-semibold">Captured</th>
-              <th className="py-2.5 pr-4 font-semibold">Tracked Price</th>
-              <th className="py-2.5 pr-4 font-semibold">Brand-Listed</th>
-              <th className="py-2.5 pr-4 font-semibold">List Gap</th>
+              <th className="py-2.5 pr-4 font-semibold">Date</th>
+              <th className="py-2.5 pr-4 font-semibold">Price</th>
+              <th className="py-2.5 pr-4 font-semibold">List Price</th>
+              <th className="py-2.5 pr-4 font-semibold">Gap</th>
               <th className="py-2.5 font-semibold">Stock</th>
             </tr>
           </thead>
