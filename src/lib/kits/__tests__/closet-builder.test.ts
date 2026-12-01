@@ -77,4 +77,36 @@ describe("buildTailoredCloset survey recommendation engine", () => {
 
     expect(res.slots.find((s) => s.slotId === "shoes")?.status).toBe("insufficient_inventory");
   });
+
+  it("applies color theory: rejects loud/wack patterns, mismatched navy-on-navy separates, and beachwear", () => {
+    const noisyCatalog: KitCandidateProduct[] = [
+      ...SAMPLE_CATALOG,
+      makeItem({ id: "wack-polo", brandSlug: "southern-tide", brandName: "Southern Tide", category: "polos", subcategory: "Performance Polo", name: "Driver Coral Key Plaid Printed Polo", colors: ["Navy"], currentPriceCents: 3500, dealScore: 99 }),
+      makeItem({ id: "wack-tie", brandSlug: "duck-head", brandName: "Duck Head", category: "ties-pocket-squares", subcategory: "Silk Tie", name: "Serenity Blue Nautical Tie", colors: ["Navy"], currentPriceCents: 3000, dealScore: 99 }),
+      makeItem({ id: "navy-pant", brandSlug: "bonobos", brandName: "Bonobos", category: "chinos-dress-pants", subcategory: "Wool Dress Pant", name: "Navy Wool Dress Pant", colors: ["Navy"], currentPriceCents: 6000, dealScore: 99 }),
+      makeItem({ id: "beach-crew", brandSlug: "vineyard-vines", brandName: "Vineyard Vines", category: "quarter-zips-pullovers", subcategory: "Crewneck Sweater", name: "Folly Beach Garment-Dyed Crewneck", colors: ["Gray"], currentPriceCents: 4500, dealScore: 99 }),
+    ];
+
+    const formal = buildTailoredCloset(noisyCatalog, {
+      role: "summer_analyst",
+      dressCode: "business_formal",
+      budgetDollars: 1400,
+    });
+
+    // Must reject navy-on-navy trouser (picks charcoal pant instead of higher-scored navy pant!)
+    expect(formal.slots.find((s) => s.slotId === "trousers")?.item?.id).toBe("pant-1");
+    // Must reject Serenity Blue Nautical tie (picks Shibumi grenadine silk tie!)
+    expect(formal.slots.find((s) => s.slotId === "tie")?.item?.id).toBe("tie-1");
+    // Must reject Folly Beach garment-dyed crewneck (picks cashmere quarter-zip!)
+    expect(formal.slots.find((s) => s.slotId === "layer")?.item?.id).toBe("layer-1");
+    expect(formal.colorStory).toContain("60-30-10 tailored palette");
+
+    const smart = buildTailoredCloset(noisyCatalog, {
+      role: "starter",
+      dressCode: "smart_casual",
+      budgetDollars: 900,
+    });
+    // Must reject Coral Key Plaid Printed Polo even in Smart Casual
+    expect(smart.slots.find((s) => s.slotId === "polo")?.item?.id).toBe("polo-1");
+  });
 });

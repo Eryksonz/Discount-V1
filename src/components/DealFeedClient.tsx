@@ -349,19 +349,19 @@ export function DealFeedClient({ initialData }: DealFeedClientProps) {
       {data.activeSaleEvents.length > 0 && (
         <div
           role="status"
-          className="w-full bg-[#2563EB]/10 text-[#1E40AF] border-b border-[#2563EB]/20 px-4 py-2"
+          className="w-full bg-[#2563EB]/10 text-[#1E40AF] border-b border-[#2563EB]/20 py-2"
         >
-          <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-2 text-xs">
             <div className="flex items-center gap-2.5">
-              <span className="inline-flex items-center gap-1.5 rounded-sm bg-[#2563EB]/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest text-[#1D4ED8]">
-                <span className="h-2 w-2 rounded-full bg-[#2563EB] animate-pulse" />
-                Sale Live
+              <span className="inline-flex items-center gap-1.5 rounded-sm bg-[#2563EB]/15 px-2 py-1 text-[10px] leading-none font-bold uppercase tracking-widest text-[#1D4ED8]">
+                <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#2563EB] animate-pulse -translate-y-[0.5px]" />
+                <span>Sale Live</span>
               </span>
-              <span className="font-semibold text-[#1E3A8A]">
+              <span className="font-semibold text-[#1E3A8A] leading-none">
                 {data.activeSaleEvents.map((e) => e.name).join(" · ")}
               </span>
             </div>
-            <span className="text-[#1D4ED8]/80 tabular-nums">
+            <span className="text-[#1D4ED8]/80 tabular-nums leading-none">
               {data.marketStats.onSaleCount.toLocaleString()} styles on sale
             </span>
           </div>
@@ -371,9 +371,9 @@ export function DealFeedClient({ initialData }: DealFeedClientProps) {
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-5">
         {/* Search, Filter Tabs & Sort */}
         <section className="pb-4 flex flex-col gap-3">
-          <div className="flex flex-col md:flex-row gap-3">
+          <div className="flex flex-col md:flex-row md:items-center gap-3">
             <div className="relative flex-1">
-              <Search className="w-4 h-4 text-[#94A3B8] absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-[#94A3B8] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="search"
                 value={query}
@@ -382,7 +382,7 @@ export function DealFeedClient({ initialData }: DealFeedClientProps) {
                   setQuery(e.target.value);
                 }}
                 placeholder="Search brand or item (e.g. Vineyard Vines quarter zip, Brooks oxford, Thursday chelsea)..."
-                className="w-full rounded-sm border border-[#CBD5E1] bg-white pl-9 pr-9 py-2 text-sm text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#1D4ED8] focus:outline-none"
+                className="h-9 w-full rounded-sm border border-[#CBD5E1] bg-white pl-9 pr-9 text-sm text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#1D4ED8] focus:outline-none"
               />
               {query && (
                 <button
@@ -403,7 +403,7 @@ export function DealFeedClient({ initialData }: DealFeedClientProps) {
               <button
                 type="button"
                 onClick={() => setMobileFiltersOpen(true)}
-                className="lg:hidden inline-flex items-center gap-1.5 rounded-sm border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-semibold text-[#2563EB]"
+                className="lg:hidden h-9 inline-flex items-center gap-1.5 rounded-sm border border-[#CBD5E1] bg-white px-3 text-xs font-semibold text-[#2563EB]"
               >
                 <SlidersHorizontal className="w-3.5 h-3.5" />
                 Filters
@@ -428,7 +428,7 @@ export function DealFeedClient({ initialData }: DealFeedClientProps) {
                     setPage(1);
                     setSort(e.target.value as SortOption);
                   }}
-                  className="w-full md:w-auto rounded-sm border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-semibold text-[#0F172A] focus:border-[#1D4ED8] focus:outline-none"
+                  className="h-9 w-full md:w-auto rounded-sm border border-[#CBD5E1] bg-white px-3 text-xs font-semibold text-[#0F172A] focus:border-[#1D4ED8] focus:outline-none"
                 >
                   <option value="score_desc">Best Match / Score</option>
                   <option value="discount_desc">Biggest Discount</option>

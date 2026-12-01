@@ -120,9 +120,9 @@ export default async function SaleCalendarPage() {
                   >
                     <div className="space-y-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="inline-flex items-center gap-1.5 rounded-sm bg-[#2563EB]/12 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#1D4ED8]">
-                          <span className="h-1.5 w-1.5 rounded-full bg-[#2563EB] animate-pulse" />
-                          Live
+                        <span className="inline-flex items-center gap-1.5 rounded-sm bg-[#2563EB]/12 px-2 py-1 text-[10px] leading-none font-semibold uppercase tracking-wider text-[#1D4ED8]">
+                          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#2563EB] animate-pulse -translate-y-[0.5px]" />
+                          <span>Live</span>
                         </span>
                         <h3 className="font-serif text-lg font-semibold text-[#0F172A]">
                           {ev.name}
@@ -140,7 +140,7 @@ export default async function SaleCalendarPage() {
                         <ArrowRight className="w-3.5 h-3.5" />
                       </Link>
                     </div>
-                    <div className="text-xs font-medium text-[#0F2942] tabular-nums shrink-0">
+                    <div className="text-xs font-medium text-[#1E3A8A] tabular-nums shrink-0">
                       {formatDateRange(ev.startsAt, ev.endsAt)}
                     </div>
                   </div>
@@ -214,7 +214,7 @@ export default async function SaleCalendarPage() {
                     </div>
                     <p className="text-xs text-[#475569]">{ev.typicalDiscountNote}</p>
                   </div>
-                  <div className="text-xs font-medium text-[#0F2942] tabular-nums shrink-0">
+                  <div className="text-xs font-medium text-[#1E3A8A] tabular-nums shrink-0">
                     {formatDateRange(ev.startsAt, ev.endsAt)}
                   </div>
                 </div>

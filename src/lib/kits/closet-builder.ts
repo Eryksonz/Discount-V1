@@ -200,12 +200,12 @@ const SLOT_SPECS: Record<ClosetSlotId, BlueprintSlotSpec> = {
       summer_analyst: "5 to 6 shirts (full workweek)",
       first_year: "6 to 7 shirts (white + light blue)",
     },
-    why: "Crisp white and light blue spread-collar shirts carry every weekday without mid-week laundry.",
+    why: "Crisp white and pale blue shirts act as a quiet optical buffer under tailoring and pair with every trouser.",
     required: true,
     categories: ["dress-shirts-ocbds"],
     sizeGroup: "top",
     minFormality: "medium",
-    allowedPalette: ["White", "Light Blue", "Blue", "Navy", "Gray", "Light Pink"],
+    allowedPalette: ["White", "Light Blue"],
     budgetWeight: 0.14,
   },
   polo: {
@@ -216,12 +216,12 @@ const SLOT_SPECS: Record<ClosetSlotId, BlueprintSlotSpec> = {
       summer_analyst: "3 breathable polos",
       first_year: "3 to 4 structured polos",
     },
-    why: "A crisp collar polo works for smart-casual desks, summer Fridays, and client golf outings.",
+    why: "Stick to solid muted navy, white, pale blue, charcoal, or forest green for a sharp smart-casual look.",
     required: true,
     categories: ["polos"],
     sizeGroup: "top",
     minFormality: "low",
-    allowedPalette: ["Navy", "White", "Light Blue", "Blue", "Gray", "Charcoal", "Forest Green", "Olive", "Slate", "Burgundy"],
+    allowedPalette: ["Navy", "White", "Light Blue", "Gray", "Charcoal", "Forest Green", "Olive", "Slate"],
     budgetWeight: 0.14,
   },
   trousers: {
@@ -232,12 +232,12 @@ const SLOT_SPECS: Record<ClosetSlotId, BlueprintSlotSpec> = {
       summer_analyst: "3 lightweight pairs",
       first_year: "4 wool trousers (charcoal, mid-grey, navy)",
     },
-    why: "Trousers wear out twice as fast as jackets from long desk hours; neutral wool or tailored chinos pair with everything.",
+    why: "Trousers contrast with your jacket to avoid a mismatched suit look and wear out twice as fast at a desk.",
     required: true,
     categories: ["chinos-dress-pants", "performance-trousers"],
     sizeGroup: "bottom",
     minFormality: "medium",
-    allowedPalette: ["Navy", "Charcoal", "Gray", "Light Gray", "Black", "Tan", "Khaki", "Stone", "Olive"],
+    allowedPalette: ["Charcoal", "Gray", "Light Gray", "Navy", "Stone", "Khaki", "Tan"],
     budgetWeight: 0.18,
   },
   layer: {
@@ -248,12 +248,12 @@ const SLOT_SPECS: Record<ClosetSlotId, BlueprintSlotSpec> = {
       summer_analyst: "1 to 2 lightweight knits (office AC)",
       first_year: "2 merino/cashmere layers",
     },
-    why: "A clean quarter-zip or fine merino sweater handles freezing office AC and business-casual Fridays.",
+    why: "Muted navy, charcoal, grey, oatmeal, or forest green knits layer cleanly over white and light blue shirts.",
     required: true,
     categories: ["quarter-zips-pullovers"],
     sizeGroup: "top",
     minFormality: "medium",
-    allowedPalette: ["Navy", "Charcoal", "Gray", "Light Gray", "Black", "Cream", "Oatmeal", "Stone", "Tan", "Olive", "Forest Green", "Burgundy", "Blue"],
+    allowedPalette: ["Navy", "Charcoal", "Gray", "Light Gray", "Oatmeal", "Cream", "Stone", "Forest Green", "Burgundy", "Brown"],
     budgetWeight: 0.16,
   },
   shoes: {
@@ -264,13 +264,13 @@ const SLOT_SPECS: Record<ClosetSlotId, BlueprintSlotSpec> = {
       summer_analyst: "2 pairs to rotate (oxford + loafer)",
       first_year: "2 to 3 Goodyear-welted pairs",
     },
-    why: "Alternating leather shoes lets moisture dry out between wears and doubles their lifespan.",
+    why: "Black grounds charcoal and formal navy; dark brown calf or suede warms up navy and grey office rotations.",
     required: true,
     categories: ["shoes-belts"],
     allowedSubcategories: ["Oxford Dress Shoe", "Derby / Monk Strap", "Penny Loafer"],
     sizeGroup: "shoes",
     minFormality: "medium",
-    allowedPalette: ["Black", "Brown", "Dark Brown", "Cognac", "Tan"],
+    allowedPalette: ["Black", "Dark Brown", "Brown", "Cognac"],
     budgetWeight: 0.28,
   },
   belt: {
@@ -281,13 +281,13 @@ const SLOT_SPECS: Record<ClosetSlotId, BlueprintSlotSpec> = {
       summer_analyst: "1 to 2 belts (black + brown)",
       first_year: "2 leather belts (black + dark brown)",
     },
-    why: "Keep the buckle subtle and match the leather family directly to your shoes.",
+    why: "Keep the buckle understated and match your belt leather family directly to your shoes.",
     required: false,
     categories: ["shoes-belts"],
     allowedSubcategories: ["Dress Belt"],
     sizeGroup: "belt",
     minFormality: "medium",
-    allowedPalette: ["Black", "Brown", "Dark Brown", "Cognac", "Tan"],
+    allowedPalette: ["Black", "Dark Brown", "Brown", "Cognac"],
     budgetWeight: 0.08,
   },
   tie: {
@@ -298,13 +298,13 @@ const SLOT_SPECS: Record<ClosetSlotId, BlueprintSlotSpec> = {
       summer_analyst: "2 ties (Day 1 + desk backup)",
       first_year: "3 to 4 silk ties (solid, madder, repp)",
     },
-    why: "Skip shiny polyester; one quality silk tie in navy or burgundy covers Day 1 and client pitches.",
+    why: "Darker, muted tones (burgundy, navy, forest green, dark brown) are always sharper and more formal than bright colors.",
     required: false,
     categories: ["ties-pocket-squares"],
     allowedSubcategories: ["Silk Tie", "Grenadine Tie"],
     sizeGroup: "none",
     minFormality: "medium",
-    allowedPalette: ["Navy", "Burgundy", "Forest Green", "Blue", "Brown", "Dark Brown", "Charcoal", "Black", "Gold", "Gray"],
+    allowedPalette: ["Burgundy", "Navy", "Forest Green", "Dark Brown", "Charcoal", "Brown"],
     budgetWeight: 0.09,
   },
 };
@@ -360,6 +360,121 @@ export interface BuiltTailoredCloset {
   remainingBudgetCents: number;
   averageDealScore: number;
   brandCounts: Record<string, number>;
+  colorStory: string;
+}
+
+/** Reject loud, novelty, beach, licensed-sports, or costume colors/patterns from professional recommendations */
+const WACK_COLOR_OR_PATTERN_RE =
+  /\b(coral|neon|lime|chartreuse|magenta|fuchsia|turquoise|aqua|mint|orange|yellow|lemon|mustard|purple|lilac|lavender|watermelon|salmon|peach|serenity|bright|madras|tropical|floral|camo|camouflage|tie[- ]?dye|hawaiian|printed|print|graphic|flag|critter|whale|seersucker|cactus|cheetah|jungle|party|university|college|crimson\s+tide|bulldogs|tigers|wildcats|celtics|yankees|pga\s+championship|u\.s\.\s*open|ryder\s+cup|father\s+son|nautical)\b/i;
+
+/** Reject overly casual beach/loungewear silhouettes from Business Formal & Business Casual */
+const CASUAL_OFFICE_EXCLUDE_RE =
+  /\b(garment[- ]?dyed|folly\s+beach|beach|surfside|resort|camp\s+collar|bungee|needlepoint|ribbon\s+belt|woven\s+belt|hoodie|sweatshirt|terry|fleece|driver|driving|boat\s+shoe|espadrille|mule|sneaker|canvas)\b/i;
+
+/** Multi-slot color-theory validator enforcing 60-30-10 balance, light/dark value contrast, and leather harmony */
+function checkColorTheoryHarmony(params: {
+  slotId: ClosetSlotId;
+  color: string;
+  chosen: Partial<Record<ClosetSlotId, string>>;
+  dressCode: OfficeDressCode;
+  tierForColorCheck: "intern" | "full_time";
+}): boolean {
+  const { slotId, color, chosen, dressCode, tierForColorCheck } = params;
+
+  // 1. Existing leather + tailoring core rules (black/brown belt-shoe lock, charcoal + black leather)
+  if (slotId !== "polo" && slotId !== "tie") {
+    const kitColors: Partial<Record<KitSlotId, string>> = {
+      tailoring: chosen.tailoring,
+      shirt: chosen.shirt,
+      trousers: chosen.trousers,
+      layer: chosen.layer,
+      shoes: chosen.shoes,
+      belt: chosen.belt,
+      [slotId]: color,
+    };
+    if (!checkKitColorPairing(kitColors, tierForColorCheck).ok) {
+      return false;
+    }
+  }
+
+  // 2. Depth/Contrast rule between Tailoring & Trousers (avoid mismatched near-navy "failed suit" separates)
+  if (slotId === "trousers" && chosen.tailoring) {
+    if (chosen.tailoring === "Navy" && color === "Navy") {
+      return false;
+    }
+    if (chosen.tailoring === "Gray" && color === "Gray") {
+      return false;
+    }
+    if (dressCode === "business_formal" && (color === "Khaki" || color === "Tan" || color === "Stone")) {
+      return false;
+    }
+  }
+
+  // 3. Smart Casual contrast rule: never pair a navy polo/shirt with navy trousers (value muddle)
+  if (slotId === "trousers" && !chosen.tailoring) {
+    const topColor = chosen.polo ?? chosen.shirt;
+    if (topColor === "Navy" && color === "Navy") {
+      return false;
+    }
+    if ((topColor === "Gray" || topColor === "Charcoal") && topColor === color) {
+      return false;
+    }
+  }
+
+  // 4. Office Layer contrast rule: avoid stacking the exact same color as trousers when trousers are dark
+  if (slotId === "layer") {
+    if (chosen.trousers && (chosen.trousers === "Navy" || chosen.trousers === "Charcoal") && color === chosen.trousers) {
+      return false;
+    }
+    if (chosen.polo && chosen.polo === color) {
+      return false;
+    }
+  }
+
+  // 5. Tie harmony: avoid charcoal tie on navy blazer (muddy) or brown tie on charcoal tailoring (warm/cool clash)
+  if (slotId === "tie") {
+    if (chosen.tailoring === "Charcoal" && (color === "Brown" || color === "Dark Brown")) {
+      return false;
+    }
+    if (chosen.tailoring === "Navy" && color === "Charcoal") {
+      return false;
+    }
+  }
+
+  // 6. Leather vs. Charcoal tailoring in Business Formal (always Black leather with Charcoal)
+  if (dressCode === "business_formal" && chosen.tailoring === "Charcoal") {
+    if ((slotId === "shoes" || slotId === "belt") && color !== "Black") {
+      return false;
+    }
+  }
+
+  return true;
+}
+
+function buildColorStory(
+  chosen: Partial<Record<ClosetSlotId, string>>,
+  dressCode: OfficeDressCode
+): string {
+  const parts: string[] = [];
+  if (chosen.tailoring) parts.push(`${chosen.tailoring} tailoring`);
+  if (chosen.polo) parts.push(`${chosen.polo} polo`);
+  if (chosen.shirt) parts.push(`${chosen.shirt.toLowerCase()} shirt`);
+  if (chosen.trousers) parts.push(`${chosen.trousers.toLowerCase()} trousers`);
+  if (chosen.layer) parts.push(`${chosen.layer.toLowerCase()} layer`);
+  if (chosen.shoes) {
+    parts.push(
+      chosen.belt
+        ? `${chosen.shoes.toLowerCase()} matched leather`
+        : `${chosen.shoes.toLowerCase()} shoes`
+    );
+  }
+  if (chosen.tie) parts.push(`${chosen.tie.toLowerCase()} silk tie`);
+
+  const prefix =
+    dressCode === "smart_casual"
+      ? "Smart-casual contrast palette"
+      : "60-30-10 tailored palette";
+  return parts.length > 0 ? `${prefix}: ${parts.join(" + ")}.` : `${prefix}.`;
 }
 
 function matchesSize(sizes: string[], requested?: string): boolean {
@@ -468,6 +583,27 @@ export function buildTailoredCloset(
       if (/\b(add[- ]?on|extended\s+sizes?|gift\s*card|tuxedo)\b/i.test(p.name)) continue;
       if (/^\[W\]\s*/i.test(p.name)) continue;
       if (slotId === "tie" && /\bbow\s*tie\b/i.test(p.name)) continue;
+      // Strict anti-"wack" color, novelty print, and licensed-sports guard across all slots
+      if (WACK_COLOR_OR_PATTERN_RE.test(p.name)) continue;
+      // Exclude beach/loungewear & novelty belts from Business Formal and Business Casual
+      if (
+        (input.dressCode === "business_formal" || input.dressCode === "business_casual") &&
+        CASUAL_OFFICE_EXCLUDE_RE.test(p.name)
+      ) {
+        continue;
+      }
+      // Exclude plaid/gingham/check shirts in Business Formal (keep crisp solids/twills/poplins)
+      if (
+        slotId === "shirt" &&
+        input.dressCode === "business_formal" &&
+        /\b(plaid|gingham|flannel|chambray|denim|corduroy|linen)\b/i.test(p.name)
+      ) {
+        continue;
+      }
+      // Exclude loud plaid polos even in Smart Casual
+      if (slotId === "polo" && /\b(plaid|stripe|striped|pattern|camo|geo|prism)\b/i.test(p.name)) {
+        continue;
+      }
       if (dealsOnly && p.originalPriceCents <= p.currentPriceCents) continue;
       if (strictBrandsOnly && !explicitBrands.has(p.brandSlug)) continue;
       if (!p.category || !spec.categories.includes(p.category)) continue;
@@ -527,7 +663,7 @@ export function buildTailoredCloset(
       : 0
   );
 
-  const chosenColors: Partial<Record<KitSlotId, string>> = {};
+  const chosenColors: Partial<Record<ClosetSlotId, string>> = {};
   const brandCounts: Record<string, number> = {};
   const maxPerBrand = strictBrandsOnly && explicitBrands.size <= 2 ? 7 : 3;
 
@@ -555,7 +691,7 @@ export function buildTailoredCloset(
 
     const maxAllowedForSlot = Math.max(0, budgetCents - spentCents - reservedForRest);
 
-    // Filter to candidates that fit budget, brand cap, and color harmony
+    // Filter to candidates that fit budget, brand cap, and full multi-slot color-theory harmony
     const compatible: Array<{ cand: ScoredCandidate; color: string }> = [];
     for (const cand of pool.eligible) {
       if (cand.product.currentPriceCents > maxAllowedForSlot) continue;
@@ -563,12 +699,15 @@ export function buildTailoredCloset(
 
       let validColor: string | null = null;
       for (const color of cand.allowedColors) {
-        if (pool.slotId === "polo" || pool.slotId === "tie") {
-          validColor = color;
-          break;
-        }
-        const testColors = { ...chosenColors, [pool.slotId]: color };
-        if (checkKitColorPairing(testColors, tierForColorCheck).ok) {
+        if (
+          checkColorTheoryHarmony({
+            slotId: pool.slotId,
+            color,
+            chosen: chosenColors,
+            dressCode: input.dressCode,
+            tierForColorCheck,
+          })
+        ) {
           validColor = color;
           break;
         }
@@ -601,9 +740,7 @@ export function buildTailoredCloset(
     const winner = pickPool[0];
     spentCents += winner.cand.product.currentPriceCents;
     brandCounts[winner.cand.product.brandSlug] = (brandCounts[winner.cand.product.brandSlug] ?? 0) + 1;
-    if (pool.slotId !== "polo" && pool.slotId !== "tie") {
-      chosenColors[pool.slotId] = winner.color;
-    }
+    chosenColors[pool.slotId] = winner.color;
 
     // Pick up to 3 diverse runner-up alternatives so the user can swap live
     const alternatives: Array<{ item: KitCandidateProduct; matchedColor: string }> = [];
@@ -717,5 +854,6 @@ export function buildTailoredCloset(
     remainingBudgetCents: Math.max(0, budgetCents - totalPriceCents),
     averageDealScore: filledCount > 0 ? Math.round(totalScore / filledCount) : 0,
     brandCounts,
+    colorStory: buildColorStory(chosenColors, input.dressCode),
   };
 }

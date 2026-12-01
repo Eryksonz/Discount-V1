@@ -22,9 +22,9 @@ export function TickerTape({ items, selectedBrands, onToggleBrand }: TickerTapeP
       className="w-full overflow-hidden bg-[#EFF6FF] text-[#1E3A8A] border-b border-[#BFDBFE]"
       aria-label="Tracked menswear brand index"
     >
-      <div className="flex items-center">
-        <div className="shrink-0 z-10 bg-[#DBEAFE] px-3.5 py-2 border-r border-[#BFDBFE] flex items-center gap-2">
-          <span className="text-[11px] font-semibold tracking-widest uppercase text-[#1D4ED8]">
+      <div className="flex items-stretch">
+        <div className="shrink-0 z-10 self-stretch bg-[#DBEAFE] px-3.5 py-2 border-r border-[#BFDBFE] flex items-center gap-2">
+          <span className="text-[11px] leading-none font-semibold tracking-widest uppercase text-[#1D4ED8]">
             Brands
           </span>
         </div>

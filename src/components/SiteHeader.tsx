@@ -11,7 +11,7 @@ export function SiteHeader({ activeNav = "desk" }: SiteHeaderProps) {
   const linkClass = (key: NonNullable<SiteHeaderProps["activeNav"]>) =>
     activeNav === key
       ? "font-semibold text-[#1D4ED8] border-b-2 border-[#2563EB] pb-1"
-      : "text-[#475569] hover:text-[#1D4ED8] pb-1 transition-colors";
+      : "text-[#475569] hover:text-[#1D4ED8] border-b-2 border-transparent pb-1 transition-colors";
 
   return (
     <header className="bg-white border-b border-[#E2E8F0]">

@@ -124,7 +124,7 @@ export function DealCard({ item }: DealCardProps) {
               type="button"
               onClick={() => toggle(item.id)}
               className={`p-1 transition-colors ${
-                saved ? "text-[#1D4ED8]" : "text-[#94A3B8] hover:text-[#0F2942]"
+                saved ? "text-[#1D4ED8]" : "text-[#94A3B8] hover:text-[#1D4ED8]"
               }`}
               title={saved ? "Remove from watchlist" : "Save to watchlist"}
               aria-label={saved ? "Remove from watchlist" : "Save to watchlist"}

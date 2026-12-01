@@ -513,11 +513,14 @@ export function InterviewKitsClient({
         )}
       </div>
 
-      {/* Forum-Backed Closet Rules for This Stage */}
-      <section className="rounded-sm border border-[#DBEAFE] bg-[#EFF6FF]/60 p-4 space-y-2">
+      {/* Forum-Backed Closet Rules & Color Harmony for This Stage */}
+      <section className="rounded-sm border border-[#DBEAFE] bg-[#EFF6FF]/60 p-4 space-y-2.5">
         <div className="text-xs font-semibold uppercase tracking-wider text-[#1D4ED8]">
           {closet.survey.role.label} Closet Playbook
         </div>
+        {closet.colorStory && (
+          <p className="text-xs font-semibold text-[#1E3A8A]">{closet.colorStory}</p>
+        )}
         <ul className="space-y-1.5 text-xs text-[#334155] list-disc pl-4">
           {closet.survey.role.tips.map((tip) => (
             <li key={tip}>{tip}</li>

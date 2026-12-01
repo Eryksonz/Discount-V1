@@ -146,7 +146,7 @@ export function GarmentEditorialVisual({
           className="object-contain object-center p-2 transition-opacity duration-150 group-hover:opacity-95"
         />
         {!inStock && (
-          <span className="absolute top-2 right-2 bg-[#0F2942]/85 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white">
+          <span className="absolute top-2 right-2 bg-[#1E3A8A]/85 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white">
             Out of Stock
           </span>
         )}
