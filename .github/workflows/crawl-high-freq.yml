@@ -1,11 +1,9 @@
-name: High-Frequency Sale & Alert Crawl (Opt-In)
+name: High-Frequency Sale & Alert Crawl (Manual / Opt-In)
 
 on:
-  schedule:
-    # Every 4 hours; exits immediately (<2s) when 0 brands are opted in.
-    # Always uses normal incremental mode (never --force-refresh).
-    # Tip: Disable this workflow in GitHub -> Actions when no brands are opted in to save ~180 billed min/month.
-    - cron: "0 */4 * * *"
+  # Cron disabled by default so the 6-hour schedule in crawl-baseline.yml stays well within
+  # GitHub Actions' 2,000 free min/month private-repo budget (and costs $0 on public repos).
+  # Trigger manually here whenever you want an extra mid-sale pass for opt-in brands.
   workflow_dispatch:
     inputs:
       brand:
@@ -13,8 +11,6 @@ on:
         required: false
         default: ""
 
-# Shares the exact same concurrency group as crawl-baseline.yml so no two crawler runs can ever
-# overlap and hit the same brand domain simultaneously.
 concurrency:
   group: tape-and-tailor-crawl
   cancel-in-progress: false

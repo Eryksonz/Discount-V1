@@ -13,23 +13,22 @@ export default async function AdminStatusPage() {
 
   if (!authenticated) {
     return (
-      <div className="min-h-screen flex flex-col bg-[#FAF8F3] text-[#141A22]">
+      <div className="min-h-screen flex flex-col bg-white text-[#0F172A]">
         <SiteHeader source="postgres" isDemoData={false} unclassifiedCount={0} activeNav="admin" />
         <main className="flex-1 max-w-lg w-full mx-auto px-4 py-20">
-          <div className="rounded-lg border border-[#E2DCD0] bg-white p-8 text-center space-y-4 shadow-xs">
-            <div className="mx-auto w-10 h-10 rounded-full bg-[#0F1D32]/10 flex items-center justify-center text-[#0F1D32]">
+          <div className="rounded-xl border border-[#E2E8F0] bg-white p-8 text-center space-y-4">
+            <div className="mx-auto w-10 h-10 rounded-full bg-[#EFF6FF] flex items-center justify-center text-[#1D4ED8]">
               <Lock className="w-5 h-5" />
             </div>
-            <h1 className="font-serif text-2xl font-semibold text-[#0F1D32]">
+            <h1 className="font-serif text-2xl font-semibold text-[#0F172A]">
               Admin Authentication Required
             </h1>
-            <p className="text-xs text-[#4B5869] leading-relaxed">
-              The crawler &amp; catalog status dashboard is restricted to authenticated
-              administrators. Sign in via <span className="font-mono">/admin</span> first.
+            <p className="text-xs text-[#64748B] leading-relaxed">
+              Sign in via /admin to inspect crawler and catalog coverage status.
             </p>
             <Link
               href="/admin"
-              className="inline-block rounded bg-[#0F1D32] px-4 py-2 font-mono text-xs font-semibold text-[#FAF8F3] hover:bg-[#1B365D]"
+              className="inline-block rounded-lg bg-[#0F2942] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1D4ED8]"
             >
               Sign in at /admin
             </Link>
@@ -196,7 +195,7 @@ export default async function AdminStatusPage() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAF8F3] text-[#141A22]">
+    <div className="min-h-screen flex flex-col bg-white text-[#0F172A]">
       <SiteHeader
         source={sql ? "postgres" : "demo-fallback"}
         isDemoData={demoProducts > 0}
@@ -205,40 +204,36 @@ export default async function AdminStatusPage() {
       />
 
       <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
-        <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#E2DCD0] pb-6">
+        <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#E2E8F0] pb-6">
           <div className="space-y-1.5">
-            <div className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-[#7A6338]">
+            <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#1D4ED8]">
               <Activity className="w-3.5 h-3.5" />
-              Admin Operational Status
+              Operational Status
             </div>
-            <h1 className="font-serif text-3xl font-semibold text-[#0F1D32]">
-              Crawler &amp; Catalog Coverage Status
+            <h1 className="font-serif text-3xl font-semibold text-[#0F172A]">
+              Crawler &amp; Catalog Coverage
             </h1>
           </div>
-          <Link
-            href="/admin"
-            className="font-mono text-xs font-semibold text-[#0F1D32] hover:underline"
-          >
-            ← Back to /admin console
+          <Link href="/admin" className="text-xs font-semibold text-[#1D4ED8] hover:underline">
+            ← Back to /admin
           </Link>
         </header>
 
-        {/* Summary Cards */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <div className="rounded-lg border border-[#E2DCD0] bg-white p-4">
-            <div className="font-mono text-[10px] uppercase text-[#5C6776]">Live Crawled SKUs</div>
-            <div className="font-mono text-2xl font-semibold text-[#0F1D32] mt-1 tabular-nums">
+        {/* Inline Summary Strip */}
+        <div className="flex flex-wrap items-center gap-x-8 gap-y-3">
+          <div>
+            <div className="text-xs text-[#64748B]">Live Crawled SKUs</div>
+            <div className="font-serif text-2xl font-semibold text-[#0F172A] tabular-nums">
               {crawlerProducts.toLocaleString()}
             </div>
-            <div className="font-mono text-[11px] text-[#5C6776]">
-              of {totalProducts.toLocaleString()} total
-            </div>
+            <div className="text-xs text-[#64748B]">of {totalProducts.toLocaleString()} total</div>
           </div>
-          <div className="rounded-lg border border-[#E2DCD0] bg-white p-4">
-            <div className="font-mono text-[10px] uppercase text-[#5C6776]">Demo / Seed Rows</div>
+          <div className="h-10 w-px bg-[#E2E8F0]" />
+          <div>
+            <div className="text-xs text-[#64748B]">Demo Rows</div>
             <div
-              className={`font-mono text-2xl font-semibold mt-1 tabular-nums flex items-center gap-2 ${
-                demoProducts === 0 ? "text-[#14532D]" : "text-[#92400E]"
+              className={`font-serif text-2xl font-semibold tabular-nums flex items-center gap-2 ${
+                demoProducts === 0 ? "text-[#1D4ED8]" : "text-[#B45309]"
               }`}
             >
               {demoProducts}
@@ -248,61 +243,61 @@ export default async function AdminStatusPage() {
                 <AlertTriangle className="w-4 h-4" />
               )}
             </div>
-            <div className="font-mono text-[11px] text-[#5C6776]">
-              {demoProducts === 0 ? "Clean production DB" : "Remove demo rows!"}
+            <div className="text-xs text-[#64748B]">
+              {demoProducts === 0 ? "Clean DB" : "Remove demo rows"}
             </div>
           </div>
-          <div className="rounded-lg border border-[#E2DCD0] bg-white p-4">
-            <div className="font-mono text-[10px] uppercase text-[#5C6776]">Price Snapshots</div>
-            <div className="font-mono text-2xl font-semibold text-[#0F1D32] mt-1 tabular-nums">
+          <div className="h-10 w-px bg-[#E2E8F0]" />
+          <div>
+            <div className="text-xs text-[#64748B]">Price Snapshots</div>
+            <div className="font-serif text-2xl font-semibold text-[#0F172A] tabular-nums">
               {totalSnapshots.toLocaleString()}
             </div>
-            <div className="font-mono text-[11px] text-[#5C6776]">State-change history</div>
+            <div className="text-xs text-[#64748B]">Change-only history</div>
           </div>
-          <div className="rounded-lg border border-[#E2DCD0] bg-white p-4">
-            <div className="font-mono text-[10px] uppercase text-[#5C6776]">Unclassified Queue</div>
-            <div className="font-mono text-2xl font-semibold text-[#0F1D32] mt-1 tabular-nums">
+          <div className="h-10 w-px bg-[#E2E8F0]" />
+          <div>
+            <div className="text-xs text-[#64748B]">Unclassified Queue</div>
+            <div className="font-serif text-2xl font-semibold text-[#0F172A] tabular-nums">
               {unclassifiedCount.toLocaleString()}
             </div>
-            <div className="font-mono text-[11px] text-[#5C6776]">Review in /admin</div>
+            <div className="text-xs text-[#64748B]">Review in /admin</div>
           </div>
         </div>
 
-        {/* Per-Brand Table with 24h Coverage % & <95% Forced-Pass Warning */}
-        <div className="rounded-lg border border-[#E2DCD0] bg-white overflow-x-auto">
+        {/* Per-Brand Table */}
+        <div className="border-t border-[#E2E8F0] overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-[#FAF8F3] border-b border-[#E2DCD0] font-mono text-[10px] uppercase tracking-wider text-[#5C6776]">
+            <thead className="border-b border-[#E2E8F0] text-[#64748B]">
               <tr>
-                <th className="px-4 py-3">Brand</th>
-                <th className="px-4 py-3">Status</th>
-                <th className="px-4 py-3">Last Successful Crawl</th>
-                <th className="px-4 py-3 text-right">24h Coverage (24h / Disc)</th>
-                <th className="px-4 py-3 text-right">Last Run (Sel / Fetch / Parse / Quar)</th>
-                <th className="px-4 py-3 text-right">Total / Public</th>
-                <th className="px-4 py-3 text-right">Snapshots</th>
+                <th className="py-3 pr-4 font-semibold">Brand</th>
+                <th className="py-3 pr-4 font-semibold">Status</th>
+                <th className="py-3 pr-4 font-semibold">Last Successful Crawl</th>
+                <th className="py-3 pr-4 text-right font-semibold">24h Coverage</th>
+                <th className="py-3 pr-4 text-right font-semibold">Last Run (S/F/P/Q)</th>
+                <th className="py-3 pr-4 text-right font-semibold">Total / Public</th>
+                <th className="py-3 text-right font-semibold">Snapshots</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#EDE7DB]">
+            <tbody className="divide-y divide-[#F1F5F9]">
               {brandRows.map((b) => (
-                <tr key={b.slug} className="hover:bg-[#FAF8F3]/60">
-                  <td className="px-4 py-3 font-medium text-[#0F1D32]">
-                    <span className="font-mono text-[10px] text-[#7A6338] mr-2">{b.code}</span>
+                <tr key={b.slug} className="hover:bg-[#F8FAFC]">
+                  <td className="py-3 pr-4 font-medium text-[#0F172A]">
+                    <span className="text-[11px] text-[#1D4ED8] mr-2 font-semibold">{b.code}</span>
                     {b.name}
                   </td>
-                  <td className="px-4 py-3">
+                  <td className="py-3 pr-4">
                     <span
-                      className={`inline-block rounded px-2 py-0.5 font-mono text-[10px] uppercase ${
+                      className={`inline-block rounded-full px-2.5 py-0.5 text-[11px] font-medium ${
                         b.ingestionStatus === "active"
-                          ? "bg-[#E8F3EC] text-[#14532D]"
-                          : b.ingestionStatus === "feed_pending"
-                            ? "bg-[#FEF3C7] text-[#92400E]"
-                            : "bg-[#EFEAE0] text-[#5C6776]"
+                          ? "bg-[#EFF6FF] text-[#1D4ED8]"
+                          : "bg-[#F1F5F9] text-[#64748B]"
                       }`}
                     >
                       {b.ingestionStatus}
                     </span>
                   </td>
-                  <td className="px-4 py-3 font-mono text-[11px] text-[#3E4C5E]">
+                  <td className="py-3 pr-4 text-[#475569] tabular-nums">
                     {b.lastSuccessfulCrawlAt
                       ? new Date(b.lastSuccessfulCrawlAt).toLocaleString("en-US", {
                           month: "short",
@@ -311,56 +306,56 @@ export default async function AdminStatusPage() {
                           minute: "2-digit",
                           timeZoneName: "short",
                         })
-                      : "—"}
+                      : "-"}
                   </td>
-                  <td className="px-4 py-3 text-right font-mono text-[11px] tabular-nums">
+                  <td className="py-3 pr-4 text-right tabular-nums">
                     {b.coverage24hPct !== null ? (
                       <div className="flex flex-col items-end gap-0.5">
                         <span
                           className={
                             b.coverageWarning
-                              ? "font-bold text-[#8C3426]"
-                              : "font-semibold text-[#0F1D32]"
+                              ? "font-bold text-[#B91C1C]"
+                              : "font-semibold text-[#0F172A]"
                           }
                         >
                           {b.coverage24hPct.toFixed(1)}%{" "}
-                          <span className="font-normal text-[#5C6776]">
+                          <span className="font-normal text-[#64748B]">
                             ({b.fetchedLast24h}/{b.lastRunDiscovered})
                           </span>
                         </span>
                         {b.coverageWarning && (
-                          <span className="inline-flex items-center gap-1 rounded bg-[#FAEEE9] border border-[#8C3426]/30 px-1.5 py-0.5 text-[9px] font-semibold text-[#8C3426]">
+                          <span className="inline-flex items-center gap-1 rounded bg-[#FEF2F2] px-1.5 py-0.5 text-[10px] font-semibold text-[#B91C1C]">
                             <AlertTriangle className="w-2.5 h-2.5" />
                             &lt;95% after forced pass
                           </span>
                         )}
                       </div>
                     ) : (
-                      <span className="text-[#7A8490]">—</span>
+                      <span className="text-[#94A3B8]">-</span>
                     )}
                   </td>
-                  <td className="px-4 py-3 text-right font-mono text-[11px] tabular-nums text-[#3E4C5E]">
+                  <td className="py-3 pr-4 text-right tabular-nums text-[#475569]">
                     {b.lastRunDiscovered !== null ? (
                       <div>
                         <span>
-                          {b.lastRunSelected ?? "—"} / {b.lastRunFetched ?? "—"} /{" "}
-                          {b.lastRunParsed ?? "—"} / {b.lastRunQuarantined ?? 0}
+                          {b.lastRunSelected ?? "-"} / {b.lastRunFetched ?? "-"} /{" "}
+                          {b.lastRunParsed ?? "-"} / {b.lastRunQuarantined ?? 0}
                         </span>
                         {(b.lastRunBatchOffset !== null || b.lastRunBatchMax !== null) && (
-                          <div className="text-[9px] text-[#7A8490]">
+                          <div className="text-[10px] text-[#94A3B8]">
                             batch off={b.lastRunBatchOffset ?? 0} max={b.lastRunBatchMax ?? "all"}
                           </div>
                         )}
                       </div>
                     ) : (
-                      "—"
+                      "-"
                     )}
                   </td>
-                  <td className="px-4 py-3 text-right font-mono tabular-nums">
+                  <td className="py-3 pr-4 text-right tabular-nums">
                     {b.totalProducts.toLocaleString()}{" "}
-                    <span className="text-[#14532D]">/ {b.publicProducts.toLocaleString()}</span>
+                    <span className="text-[#1D4ED8]">/ {b.publicProducts.toLocaleString()}</span>
                   </td>
-                  <td className="px-4 py-3 text-right font-mono font-semibold tabular-nums text-[#0F1D32]">
+                  <td className="py-3 text-right font-semibold tabular-nums text-[#0F172A]">
                     {b.snapshotsCount.toLocaleString()}
                   </td>
                 </tr>

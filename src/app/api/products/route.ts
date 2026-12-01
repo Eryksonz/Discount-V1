@@ -29,7 +29,14 @@ export async function GET(request: NextRequest) {
   ]);
 
   const signalParam = sp.get("signal");
-  const validSignals = new Set(["all", "lowest_90d", "real_deal", "verified_only"]);
+  const validSignals = new Set([
+    "all",
+    "on_sale",
+    "price_dropped",
+    "lowest_90d",
+    "real_deal",
+    "verified_only",
+  ]);
 
   const params: CatalogQueryParams = {
     q: sp.get("q") ?? undefined,

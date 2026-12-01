@@ -11,20 +11,20 @@ function htmlPage(title: string, bodyText: string) {
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>${title} — Tape &amp; Tailor</title>
+  <title>${title} | Office Rack</title>
   <style>
-    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #FAF8F3; color: #0F1D32; display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 24px; }
-    .card { max-width: 440px; width: 100%; background: #fff; border: 1px solid #E2DCD0; border-top: 3px solid #B8924A; border-radius: 8px; padding: 28px; }
-    h1 { font-family: Georgia, serif; font-size: 24px; margin: 0 0 12px; }
-    p { font-size: 14px; line-height: 1.6; color: #3E4C5E; margin: 0 0 20px; }
-    a { display: inline-block; background: #0F1D32; color: #FAF8F3; text-decoration: none; padding: 10px 16px; border-radius: 6px; font-size: 13px; font-weight: 600; }
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #FFFFFF; color: #0F172A; display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 24px; }
+    .card { max-width: 440px; width: 100%; background: #fff; border: 1px solid #E2E8F0; border-top: 3px solid #1D4ED8; border-radius: 10px; padding: 28px; }
+    h1 { font-family: Georgia, serif; font-size: 24px; margin: 0 0 12px; color: #0F172A; }
+    p { font-size: 14px; line-height: 1.6; color: #475569; margin: 0 0 20px; }
+    a { display: inline-block; background: #0F2942; color: #FFFFFF; text-decoration: none; padding: 10px 16px; border-radius: 8px; font-size: 13px; font-weight: 600; }
   </style>
 </head>
 <body>
   <div class="card">
     <h1>${title}</h1>
     <p>${bodyText}</p>
-    <a href="/">Return to Tape &amp; Tailor</a>
+    <a href="/">Return to Office Rack</a>
   </div>
 </body>
 </html>`;
@@ -67,7 +67,7 @@ async function handleUnsubscribe(request: NextRequest) {
   return new NextResponse(
     htmlPage(
       "Unsubscribed",
-      "You have been unsubscribed from this Tape & Tailor price-drop alert immediately. You will receive no further emails for this alert."
+      "You have been unsubscribed from this Office Rack price-drop alert immediately. You will receive no further emails for this alert."
     ),
     { status: 200, headers: { "Content-Type": "text/html; charset=utf-8" } }
   );

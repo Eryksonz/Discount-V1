@@ -68,9 +68,9 @@ export const ALLOWED_AFFILIATE_HOSTS: ReadonlySet<string> = new Set([
 ]);
 
 /**
- * Curated v1 brand registry for Tape & Tailor.
+ * Curated v1 brand registry for Office Rack.
  * Adding a brand requires only appending one entry here.
- * Tape & Tailor is independent and not affiliated with or endorsed by any listed brand.
+ * Office Rack is independent and not affiliated with or endorsed by any listed brand.
  */
 export const BRANDS: readonly BrandConfig[] = [
   {
@@ -84,7 +84,7 @@ export const BRANDS: readonly BrandConfig[] = [
     swatchHex: "#1B365D",
     ingestionStatus: "feed_pending",
     statusNote:
-      "Not tracked yet — direct automated requests are blocked by the brand's site. Visit the brand's site directly.",
+      "Not tracked yet: direct automated requests are blocked by the brand's site. Visit the brand's site directly.",
     affiliate: { network: "rakuten", active: false },
     crawler: {
       preferredMethods: ["rakuten-feed"],

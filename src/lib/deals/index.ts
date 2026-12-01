@@ -310,7 +310,7 @@ function buildDealBlurb(params: {
   }
 
   if (dealLabel === "Below 90-day median") {
-    return `${cur} is ${Math.round(pctBelowMedian)}% below its 90d median (${med})—a modest markdown below the 15% real-deal threshold.${dropSuffix}`;
+    return `${cur} is ${Math.round(pctBelowMedian)}% below its 90d median (${med}), a modest markdown below the 15% real-deal threshold.${dropSuffix}`;
   }
 
   if (pctBelowOriginal >= 10) {

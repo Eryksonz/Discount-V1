@@ -41,67 +41,61 @@ export function WatchlistClient({ alertsMode = "local" }: WatchlistClientProps) 
   }, [items, getTargetPrice]);
 
   return (
-    <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-      <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#E2DCD0] pb-4">
-        <div>
-          <Link
-            href="/"
-            className="font-mono text-xs uppercase tracking-wider text-[#1B365D] hover:underline"
-          >
-            ← Back to Deal Desk
-          </Link>
-          <h1 className="font-serif text-3xl font-semibold text-[#0F1D32] mt-1 flex items-center gap-2">
-            <Bookmark className="w-6 h-6 text-[#B8924A]" />
-            Saved Watchlist ({ids.length})
-          </h1>
-          <p className="text-xs text-[#5C6776] mt-1">
-            {alertsMode === "local"
-              ? "Stored locally in your browser with live tracked prices. Set target prices below—items meeting your target are highlighted automatically whenever you check back."
-              : "Stored locally in your browser with live tracked prices. Set local target prices below or open any item to configure email alerts."}
-          </p>
-        </div>
-      </div>
+    <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
+      <header className="space-y-1.5 border-b border-[#E2E8F0] pb-6">
+        <Link href="/" className="text-xs font-medium text-[#1D4ED8] hover:underline">
+          ← Deal Desk
+        </Link>
+        <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-[#0F172A] flex items-center gap-2.5">
+          <Bookmark className="w-6 h-6 text-[#1D4ED8]" />
+          Saved Watchlist ({ids.length})
+        </h1>
+        <p className="text-sm text-[#475569]">
+          {alertsMode === "local"
+            ? "Saved in your browser with live prices and optional target price highlights."
+            : "Saved in your browser with live prices and optional price-drop alerts."}
+        </p>
+      </header>
 
-      {/* Price Dropped Banner when 1+ saved items meet their local target price */}
+      {/* Price Dropped Banner */}
       {droppedItems.length > 0 && (
-        <div className="rounded-lg border-2 border-[#14532D]/40 bg-[#E8F3EC] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-[#0F4C29]">
+        <div className="rounded-xl bg-[#EFF6FF] border border-[#BFDBFE] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-[#0F2942]">
           <div className="flex items-start gap-2.5">
-            <BellRing className="w-5 h-5 shrink-0 mt-0.5 text-[#14532D]" />
+            <BellRing className="w-5 h-5 shrink-0 mt-0.5 text-[#1D4ED8]" />
             <div className="space-y-0.5">
-              <div className="font-mono text-xs font-bold uppercase tracking-wider">
-                Price Dropped — {droppedItems.length} Watched Item
-                {droppedItems.length === 1 ? "" : "s"} Met Your Target!
+              <div className="text-xs font-bold uppercase tracking-wider text-[#1D4ED8]">
+                Price Dropped: {droppedItems.length} Watched Item
+                {droppedItems.length === 1 ? "" : "s"} Met Your Target
               </div>
-              <p className="text-xs text-[#14532D]">
+              <p className="text-xs text-[#334155]">
                 {droppedItems.map((d) => d.name).join(" · ")}
               </p>
             </div>
           </div>
-          <span className="inline-flex items-center gap-1 rounded-full bg-[#14532D] px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-white shrink-0 self-start sm:self-center">
-            <CheckCircle2 className="w-3 h-3" />
+          <span className="inline-flex items-center gap-1 rounded-full bg-[#1D4ED8] px-3 py-1 text-xs font-semibold text-white shrink-0 self-start sm:self-center">
+            <CheckCircle2 className="w-3.5 h-3.5" />
             Target Met
           </span>
         </div>
       )}
 
       {loading ? (
-        <p className="font-mono text-xs text-[#5C6776]">Loading saved items...</p>
+        <p className="text-xs text-[#64748B]">Loading saved items...</p>
       ) : items.length === 0 ? (
-        <div className="rounded-lg border border-[#E2DCD0] bg-white p-12 text-center space-y-3">
-          <p className="font-serif text-xl text-[#0F1D32]">Your watchlist is empty.</p>
-          <p className="text-sm text-[#5C6776]">
-            Click the bookmark icon on any deal card to track items and set local target prices in
-            your browser.
+        <div className="py-16 text-center space-y-3">
+          <p className="font-serif text-xl text-[#0F172A]">Your watchlist is empty.</p>
+          <p className="text-sm text-[#64748B]">
+            Click the bookmark icon on any deal card to save it here and set a target price.
           </p>
           <Link
             href="/"
-            className="inline-block rounded bg-[#0F1D32] px-4 py-2 text-xs font-semibold text-white"
+            className="inline-block rounded-lg bg-[#0F2942] hover:bg-[#1D4ED8] px-4 py-2 text-xs font-semibold text-white transition-colors"
           >
             Browse Deal Desk
           </Link>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           {items.map((item) => {
             const targetCents = getTargetPrice(item.id);
             const targetCheck = evaluateLocalPriceTarget(
@@ -115,21 +109,20 @@ export function WatchlistClient({ alertsMode = "local" }: WatchlistClientProps) 
             return (
               <div key={item.id} className="flex flex-col gap-2">
                 {targetCheck.met && targetCents !== null && (
-                  <div className="rounded-md bg-[#14532D] text-[#FAF8F3] px-3 py-1.5 font-mono text-[11px] font-semibold flex items-center justify-between gap-2">
+                  <div className="rounded-lg bg-[#1D4ED8] text-white px-3 py-1.5 text-xs font-semibold flex items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-1.5">
-                      <BellRing className="w-3.5 h-3.5 text-[#E5C98B]" />
-                      PRICE DROPPED
+                      <BellRing className="w-3.5 h-3.5" />
+                      Target Met
                     </span>
-                    <span>
-                      Now {formatCurrency(item.currentPriceCents, item.currency)} ≤{" "}
-                      {formatCurrency(targetCents, item.currency)} target
+                    <span className="tabular-nums">
+                      {formatCurrency(item.currentPriceCents, item.currency)} vs{" "}
+                      {formatCurrency(targetCents, item.currency)}
                     </span>
                   </div>
                 )}
 
                 <DealCard item={item} />
 
-                {/* Inline Local Target Price Controls */}
                 <form
                   onSubmit={(e) => {
                     e.preventDefault();
@@ -138,11 +131,9 @@ export function WatchlistClient({ alertsMode = "local" }: WatchlistClientProps) 
                       setTargetPrice(item.id, Math.round(num * 100));
                     }
                   }}
-                  className="rounded-md border border-[#E2DCD0] bg-white px-3 py-2 flex items-center gap-2 text-xs"
+                  className="pt-1 flex items-center gap-2 text-xs"
                 >
-                  <label className="font-mono text-[10px] uppercase tracking-wider text-[#5C6776] shrink-0">
-                    Target $
-                  </label>
+                  <label className="text-xs text-[#64748B] shrink-0">Target $</label>
                   <input
                     type="number"
                     min={1}
@@ -152,13 +143,13 @@ export function WatchlistClient({ alertsMode = "local" }: WatchlistClientProps) 
                     onChange={(e) =>
                       setDrafts((prev) => ({ ...prev, [item.id]: e.target.value }))
                     }
-                    className="w-20 rounded border border-[#D8D0C0] px-2 py-1 font-mono text-xs text-[#0F1D32]"
+                    className="w-20 rounded-lg border border-[#CBD5E1] px-2 py-1 text-xs text-[#0F172A] tabular-nums"
                   />
                   <button
                     type="submit"
-                    className="rounded bg-[#0F1D32] hover:bg-[#1B365D] px-2.5 py-1 font-mono text-[10px] font-semibold text-white"
+                    className="rounded-lg bg-[#0F2942] hover:bg-[#1D4ED8] px-3 py-1 text-xs font-semibold text-white transition-colors"
                   >
-                    {targetCents !== null ? "Update" : "Set Target"}
+                    {targetCents !== null ? "Update" : "Set"}
                   </button>
                   {targetCents !== null && (
                     <button
@@ -167,7 +158,7 @@ export function WatchlistClient({ alertsMode = "local" }: WatchlistClientProps) 
                         setTargetPrice(item.id, null);
                         setDrafts((prev) => ({ ...prev, [item.id]: "" }));
                       }}
-                      className="ml-auto text-[#7A8490] hover:text-[#8C3426]"
+                      className="ml-auto text-[#94A3B8] hover:text-[#B91C1C]"
                       title="Clear target price"
                       aria-label="Clear target price"
                     >

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Calendar, Clock, Radio, Tag, ArrowRight, CheckCircle2, Info } from "lucide-react";
+import { Calendar, Clock, Radio, Tag, ArrowRight, CheckCircle2 } from "lucide-react";
 import { BRAND_BY_SLUG } from "@config/brands";
 import { getSqlClient } from "@/db";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -37,27 +37,7 @@ function formatDateRange(startIso: string, endIso: string): string {
   const s = new Date(startIso);
   const e = new Date(endIso);
   const opts: Intl.DateTimeFormatOptions = { month: "short", day: "numeric", year: "numeric" };
-  return `${s.toLocaleDateString("en-US", opts)} – ${e.toLocaleDateString("en-US", opts)}`;
-}
-
-function ConfirmationBadge({ confirmed, confirmedAt }: { confirmed: boolean; confirmedAt: string | null }) {
-  if (confirmed) {
-    return (
-      <span
-        className="inline-flex items-center gap-1 rounded-full bg-[#E8F3EC] border border-[#14532D]/20 px-2 py-0.5 font-mono text-[10px] font-semibold text-[#14532D]"
-        title={confirmedAt ? `Confirmed ${new Date(confirmedAt).toLocaleDateString("en-US")}` : "Admin confirmed"}
-      >
-        <CheckCircle2 className="w-3 h-3" />
-        Confirmed
-      </span>
-    );
-  }
-  return (
-    <span className="inline-flex items-center gap-1 rounded-full bg-[#FEF3C7] border border-[#D97706]/30 px-2 py-0.5 font-mono text-[10px] font-medium text-[#92400E]">
-      <Info className="w-3 h-3" />
-      Typical timing, not confirmed
-    </span>
-  );
+  return `${s.toLocaleDateString("en-US", opts)} - ${e.toLocaleDateString("en-US", opts)}`;
 }
 
 export default async function SaleCalendarPage() {
@@ -121,7 +101,7 @@ export default async function SaleCalendarPage() {
   const pastEvents = events.filter((e) => new Date(e.endsAt).getTime() < now);
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAF8F3] text-[#141A22]">
+    <div className="min-h-screen flex flex-col bg-white text-[#0F172A]">
       <SiteHeader
         source={sql ? "postgres" : "demo-fallback"}
         isDemoData={!sql}
@@ -130,78 +110,70 @@ export default async function SaleCalendarPage() {
       />
 
       <main className="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-10">
-        <header className="space-y-2 border-b border-[#E2DCD0] pb-6">
-          <div className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-[#7A6338]">
+        <header className="space-y-1.5 border-b border-[#E2E8F0] pb-6">
+          <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#1D4ED8]">
             <Calendar className="w-3.5 h-3.5" />
-            Retail Event Schedule
+            Sale Schedule
           </div>
-          <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-[#0F1D32]">
+          <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-[#0F172A]">
             Menswear Sale Calendar
           </h1>
-          <p className="text-sm text-[#4B5869] max-w-2xl leading-relaxed">
-            Seasonal markdown windows across our curated brands. Future annual events are labeled{" "}
-            <span className="font-mono text-xs font-semibold text-[#92400E]">
-              Typical timing, not confirmed
-            </span>{" "}
-            until an editor explicitly confirms dates in <span className="font-mono text-xs">/admin</span>.
+          <p className="text-sm text-[#475569]">
+            Seasonal markdown windows across tracked menswear brands.
           </p>
         </header>
 
         {/* Live Now */}
         <section className="space-y-4">
           <div className="flex items-center gap-2">
-            <Radio className="w-4 h-4 text-[#14532D]" />
-            <h2 className="font-serif text-xl font-semibold text-[#0F1D32]">
-              Current Sale Windows ({liveEvents.length})
+            <Radio className="w-4 h-4 text-[#1D4ED8]" />
+            <h2 className="font-serif text-xl font-semibold text-[#0F172A]">
+              Active Now ({liveEvents.length})
             </h2>
           </div>
 
           {liveEvents.length === 0 ? (
-            <div className="rounded-lg border border-[#E2DCD0] bg-white p-6 text-sm text-[#5C6776]">
-              No tracked seasonal sale windows are currently active. Daily baseline price tracking
-              continues as normal.
-            </div>
+            <p className="text-sm text-[#64748B]">
+              No major seasonal sale windows are active today. Regular price tracking continues.
+            </p>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               {liveEvents.map((ev) => {
                 const brand = ev.brandSlug ? BRAND_BY_SLUG[ev.brandSlug] : null;
                 return (
                   <div
                     key={ev.id}
-                    className="rounded-lg border-2 border-[#14532D]/30 bg-white p-5 space-y-3 shadow-xs"
+                    className="rounded-xl border border-[#BFDBFE] bg-[#F8FAFC] p-5 space-y-2.5"
                   >
                     <div className="flex items-start justify-between gap-3">
-                      <div className="space-y-1.5">
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E8F3EC] px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#14532D]">
-                            Active Window
+                      <div className="space-y-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="inline-flex items-center rounded-full bg-[#1D4ED8] px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-white">
+                            Live
                           </span>
-                          <ConfirmationBadge
-                            confirmed={ev.confirmed}
-                            confirmedAt={ev.confirmedAt}
-                          />
+                          {ev.confirmed && (
+                            <span className="inline-flex items-center gap-1 text-xs font-medium text-[#1D4ED8]">
+                              <CheckCircle2 className="w-3.5 h-3.5" />
+                              Confirmed
+                            </span>
+                          )}
                         </div>
-                        <h3 className="font-serif text-lg font-semibold text-[#0F1D32]">
+                        <h3 className="font-serif text-lg font-semibold text-[#0F172A]">
                           {ev.name}
                         </h3>
                       </div>
-                      {ev.triggersHighFrequency && (
-                        <span className="rounded bg-[#0F1D32] px-2 py-0.5 font-mono text-[10px] text-[#E5C98B] shrink-0">
-                          4H CRAWL
-                        </span>
-                      )}
                     </div>
-                    <div className="font-mono text-xs text-[#5C6776]">
+                    <div className="text-xs font-medium text-[#475569] tabular-nums">
                       {formatDateRange(ev.startsAt, ev.endsAt)} ·{" "}
-                      {brand ? `${brand.name} (${brand.code})` : "Market-wide"}
+                      {brand ? brand.name : "Market-wide"}
                     </div>
-                    <p className="text-sm text-[#3E4C5E] leading-relaxed">
+                    <p className="text-sm text-[#475569] leading-relaxed">
                       {ev.typicalDiscountNote}
                     </p>
                     <div className="pt-1">
                       <Link
                         href={brand ? `/?brands=${brand.slug}` : "/"}
-                        className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-[#0F1D32] hover:text-[#14532D]"
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-[#1D4ED8] hover:underline"
                       >
                         Browse Deal Desk
                         <ArrowRight className="w-3.5 h-3.5" />
@@ -214,43 +186,37 @@ export default async function SaleCalendarPage() {
           )}
         </section>
 
-        {/* Active Verified Checkout Promos */}
+        {/* Active Checkout Promos */}
         {activePromos.length > 0 && (
-          <section className="space-y-4">
-            <div className="flex items-center gap-2">
-              <Tag className="w-4 h-4 text-[#B8924A]" />
-              <h2 className="font-serif text-xl font-semibold text-[#0F1D32]">
+          <section className="space-y-4 pt-2 border-t border-[#E2E8F0]">
+            <div className="flex items-center gap-2 pt-4">
+              <Tag className="w-4 h-4 text-[#1D4ED8]" />
+              <h2 className="font-serif text-xl font-semibold text-[#0F172A]">
                 Active Checkout Promos ({activePromos.length})
               </h2>
             </div>
-            <p className="text-xs text-[#5C6776]">
-              Checkout codes are tracked separately as a display layer and never overwrite historical
-              item prices or 90-day medians.
-            </p>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="divide-y divide-[#E2E8F0]">
               {activePromos.map((pr) => {
                 const brand = BRAND_BY_SLUG[pr.brandSlug];
                 return (
-                  <div
-                    key={pr.id}
-                    className="rounded-lg border border-[#E2DCD0] bg-white p-4 space-y-2"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-semibold text-sm text-[#0F1D32]">
-                        {brand?.name ?? pr.brandSlug}
-                      </span>
-                      {pr.code && (
-                        <span className="rounded border border-dashed border-[#B8924A] bg-[#FAF5E8] px-2 py-0.5 font-mono text-xs font-semibold text-[#7A6338]">
-                          {pr.code}
+                  <div key={pr.id} className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-2.5">
+                        <span className="font-semibold text-sm text-[#0F172A]">
+                          {brand?.name ?? pr.brandSlug}
                         </span>
-                      )}
+                        {pr.code && (
+                          <span className="rounded bg-[#EFF6FF] px-2 py-0.5 text-xs font-semibold text-[#1D4ED8]">
+                            Code: {pr.code}
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-xs text-[#475569]">{pr.description}</p>
                     </div>
-                    <p className="text-xs text-[#3E4C5E]">{pr.description}</p>
-                    <div className="font-mono text-[11px] text-[#5C6776] flex flex-wrap gap-3">
+                    <div className="text-xs text-[#64748B] flex flex-wrap gap-3 tabular-nums">
                       {pr.percentOff && <span>{pr.percentOff}% off</span>}
                       {pr.amountOffCents && <span>{formatCurrency(pr.amountOffCents)} off</span>}
-                      <span>Applies: {pr.appliesTo}</span>
-                      {pr.hasExclusions && <span>Exclusions apply</span>}
+                      <span>{pr.appliesTo}</span>
                     </div>
                   </div>
                 );
@@ -259,44 +225,41 @@ export default async function SaleCalendarPage() {
           </section>
         )}
 
-        {/* Upcoming Events */}
-        <section className="space-y-4">
-          <div className="flex items-center gap-2">
-            <Clock className="w-4 h-4 text-[#0F1D32]" />
-            <h2 className="font-serif text-xl font-semibold text-[#0F1D32]">
-              Upcoming Seasonal Events ({upcomingEvents.length})
+        {/* Upcoming Events (Clean borderless list with hairline dividers) */}
+        <section className="space-y-3 pt-2 border-t border-[#E2E8F0]">
+          <div className="flex items-center gap-2 pt-4">
+            <Clock className="w-4 h-4 text-[#0F2942]" />
+            <h2 className="font-serif text-xl font-semibold text-[#0F172A]">
+              Upcoming Sales ({upcomingEvents.length})
             </h2>
           </div>
 
-          <div className="rounded-lg border border-[#E2DCD0] bg-white divide-y divide-[#EDE7DB]">
+          <div className="divide-y divide-[#E2E8F0]">
             {upcomingEvents.map((ev) => {
               const brand = ev.brandSlug ? BRAND_BY_SLUG[ev.brandSlug] : null;
               return (
                 <div
                   key={ev.id}
-                  className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
+                  className="py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2"
                 >
-                  <div className="space-y-1.5">
+                  <div className="space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <h3 className="font-semibold text-sm sm:text-base text-[#0F1D32]">
+                      <h3 className="font-semibold text-sm sm:text-base text-[#0F172A]">
                         {ev.name}
                       </h3>
-                      <ConfirmationBadge
-                        confirmed={ev.confirmed}
-                        confirmedAt={ev.confirmedAt}
-                      />
-                      <span className="rounded bg-[#EFEAE0] px-2 py-0.5 font-mono text-[10px] text-[#5C6776]">
-                        {brand ? `${brand.code} · ${brand.name}` : "MARKET-WIDE"}
-                      </span>
-                      {ev.triggersHighFrequency && (
-                        <span className="rounded bg-[#E8F3EC] px-2 py-0.5 font-mono text-[10px] text-[#14532D]">
-                          HIGH-FREQ
+                      {ev.confirmed && (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-[#EFF6FF] px-2 py-0.5 text-[11px] font-medium text-[#1D4ED8]">
+                          <CheckCircle2 className="w-3 h-3" />
+                          Confirmed
                         </span>
                       )}
+                      <span className="text-xs text-[#64748B]">
+                        {brand ? brand.name : "Market-wide"}
+                      </span>
                     </div>
-                    <p className="text-xs text-[#4B5869]">{ev.typicalDiscountNote}</p>
+                    <p className="text-xs text-[#475569]">{ev.typicalDiscountNote}</p>
                   </div>
-                  <div className="font-mono text-xs text-[#0F1D32] shrink-0">
+                  <div className="text-xs font-medium text-[#0F2942] tabular-nums shrink-0">
                     {formatDateRange(ev.startsAt, ev.endsAt)}
                   </div>
                 </div>
@@ -306,18 +269,18 @@ export default async function SaleCalendarPage() {
         </section>
 
         {pastEvents.length > 0 && (
-          <section className="space-y-3">
-            <h2 className="font-mono text-xs uppercase tracking-[0.14em] text-[#5C6776]">
-              Recent Completed Events ({pastEvents.length})
+          <section className="space-y-3 pt-2 border-t border-[#E2E8F0]">
+            <h2 className="text-xs font-semibold uppercase tracking-wider text-[#64748B] pt-4">
+              Recent Past Events ({pastEvents.length})
             </h2>
-            <div className="rounded-lg border border-[#E2DCD0] bg-white/70 divide-y divide-[#EDE7DB]">
+            <div className="divide-y divide-[#F1F5F9]">
               {pastEvents.map((ev) => (
-                <div key={ev.id} className="px-4 py-3 flex items-center justify-between text-xs text-[#5C6776]">
-                  <span className="flex items-center gap-2">
-                    {ev.name}
-                    <ConfirmationBadge confirmed={ev.confirmed} confirmedAt={ev.confirmedAt} />
-                  </span>
-                  <span className="font-mono">{formatDateRange(ev.startsAt, ev.endsAt)}</span>
+                <div
+                  key={ev.id}
+                  className="py-3 flex items-center justify-between text-xs text-[#64748B]"
+                >
+                  <span>{ev.name}</span>
+                  <span className="tabular-nums">{formatDateRange(ev.startsAt, ev.endsAt)}</span>
                 </div>
               ))}
             </div>

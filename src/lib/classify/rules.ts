@@ -110,8 +110,10 @@ export const OUT_OF_SCOPE_RULES: readonly CategoryRule[] = [
   {
     id: "oos-resort-camp-shirts",
     category: OUT_OF_SCOPE_CATEGORY,
-    subcategory: "Resort & Short-Sleeve Casual Shirts",
-    pattern: /\b(camp\s+shirt|cabana\s+shirt|hawaiian\s+shirt|aloha\s+shirt|riviera\s+short\s+sleeve|short[- ]?sleeve\s+.*\b(camp|breeze|oasis|monterey|sweater|linen|resort|vacation)\s+shirt)\b/i,
+    subcategory: "Resort & Patterned Short-Sleeve Shirts",
+    pattern:
+      /\b(camp\s+shirt|cabana\s+shirt|hawaiian\s+shirt|aloha\s+shirt|riviera\s+short[- ]?sleeve|short[- ]?sleeve\s+.*\b(camp|breeze|oasis|monterey|resort|vacation|graphic|print|printed|floral|tropical|paisley|bloom|scenic|medallion|plaid|check|gingham|stripe|striped|camo|tie[- ]?dye)\b)\b/i,
+    exclude: /\bpolos?\b/i,
     priority: 12,
   },
 ];
@@ -329,6 +331,16 @@ export const CATEGORY_RULES: readonly CategoryRule[] = [
     pattern: /\b(polo\s+shirts?|mesh\s+polos?|pique\s+polos?|piqu[eé]\s+polos?|\bpolos?\b)\b/i,
     exclude: /\b(polo\s+coat|water\s+polo|oxford\s+cloth|button[- ]?down|ocbd|dress\s+shirt)\b/i,
     priority: 82,
+  },
+  {
+    id: "cat-polo-short-sleeve-collared",
+    category: "polos",
+    subcategory: "Collared Short-Sleeve",
+    pattern:
+      /\b((short[- ]?sleeve|s\/s)\s+.*\b(oxford|button[- ]?down|button[- ]?up|sport\s+shirt|dress\s+shirt|tech\s+shirt|knit\s+shirt|sweater\s+shirt|linen\s+shirt|popover|shirt)\b|\b(tech|montauk|everyday|stretch|oxford|linen|knit|sweater)\s+short[- ]?sleeve\s+shirt\b)\b/i,
+    exclude:
+      /\b(t-?shirt|\btee\b|henley|tank|camp|cabana|hawaiian|aloha|riviera|breeze|oasis|monterey|resort|vacation|graphic|print|printed|floral|tropical|paisley|bloom|scenic|medallion|plaid|check|gingham|stripe|striped|pattern|patterned|camo|tie[- ]?dye)\b/i,
+    priority: 83,
   },
 
   // Performance / Travel Trousers

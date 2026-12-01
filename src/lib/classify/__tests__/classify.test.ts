@@ -173,4 +173,45 @@ describe("Rules-based product classifier (/lib/classify)", () => {
     expect(result.category).toBe("dress-shirts-ocbds");
     expect(result.subcategory).toBe("OCBD");
   });
+
+  it("classifies blank collared short-sleeve shirts into the combined polos category while excluding tees and patterned camp shirts", () => {
+    const techSS = classifyProduct({
+      title: "Tech Short Sleeve Shirt",
+      breadcrumb: "Men > Shirts",
+      brandSlug: "bonobos",
+    });
+    expect(techSS.status).toBe("classified");
+    expect(techSS.category).toBe("polos");
+    expect(techSS.subcategory).toBe("Collared Short-Sleeve");
+
+    const solidSweaterSS = classifyProduct({
+      title: "Short-Sleeve Sweater Shirt - Abyss Navy",
+      breadcrumb: "Men > Shirts",
+      brandSlug: "faherty",
+    });
+    expect(solidSweaterSS.status).toBe("classified");
+    expect(solidSweaterSS.category).toBe("polos");
+    expect(solidSweaterSS.subcategory).toBe("Collared Short-Sleeve");
+
+    const stripedSS = classifyProduct({
+      title: "Short-Sleeve Sweater Shirt - Cream Walnut Stripe",
+      breadcrumb: "Men > Shirts",
+      brandSlug: "faherty",
+    });
+    expect(stripedSS.status).toBe("out_of_scope");
+
+    const tropicalSS = classifyProduct({
+      title: "Short-Sleeve Breeze Shirt - Molokai Scenic Tropical",
+      breadcrumb: "Men > Shirts",
+      brandSlug: "faherty",
+    });
+    expect(tropicalSS.status).toBe("out_of_scope");
+
+    const crewTee = classifyProduct({
+      title: "Everyday Short-Sleeve T-Shirt",
+      breadcrumb: "Men > Tees",
+      brandSlug: "bonobos",
+    });
+    expect(crewTee.status).toBe("out_of_scope");
+  });
 });

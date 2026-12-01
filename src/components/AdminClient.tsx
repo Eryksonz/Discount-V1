@@ -403,7 +403,7 @@ export function AdminClient({ initialAuthenticated }: { initialAuthenticated: bo
 
   if (!authenticated) {
     return (
-      <main className="min-h-screen bg-[#FAF8F3] flex items-center justify-center p-4">
+      <main className="min-h-screen bg-white flex items-center justify-center p-4">
         <div className="w-full max-w-sm rounded-lg border border-[#D8D0C0] bg-white p-6 space-y-5 shadow-xs">
           <div className="space-y-1">
             <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-[#7A5B1F]">
@@ -411,7 +411,7 @@ export function AdminClient({ initialAuthenticated }: { initialAuthenticated: bo
               Restricted Desk
             </div>
             <h1 className="font-serif text-2xl font-semibold text-[#0F1D32]">
-              Tape &amp; Tailor Admin
+              Office Rack Admin
             </h1>
             <p className="text-xs text-[#5C6776]">
               Sign in with <span className="font-mono">ADMIN_PASSWORD</span> to manage
@@ -455,14 +455,14 @@ export function AdminClient({ initialAuthenticated }: { initialAuthenticated: bo
   }
 
   return (
-    <main className="min-h-screen bg-[#FAF8F3] text-[#0F1D32]">
+    <main className="min-h-screen bg-white text-[#0F1D32]">
       <header className="bg-[#0F1D32] text-[#FAF8F3] border-b-2 border-[#B8924A]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between">
           <div>
             <div className="font-mono text-[10px] uppercase tracking-widest text-[#E5C98B]">
               Operations &amp; Classification Queue
             </div>
-            <h1 className="font-serif text-2xl font-semibold">Tape &amp; Tailor Admin</h1>
+            <h1 className="font-serif text-2xl font-semibold">Office Rack Admin</h1>
           </div>
           <div className="flex items-center gap-3">
             <Link
@@ -612,7 +612,7 @@ export function AdminClient({ initialAuthenticated }: { initialAuthenticated: bo
                       </a>
                     </div>
 
-                    <div className="space-y-2 rounded bg-[#FAF8F3] p-3 border border-[#E6E0D4]">
+                    <div className="space-y-2 rounded bg-white p-3 border border-[#E6E0D4]">
                       <div className="grid grid-cols-2 gap-2">
                         <select
                           value={draft.category}
@@ -708,7 +708,7 @@ export function AdminClient({ initialAuthenticated }: { initialAuthenticated: bo
               Excluded from public Deal Desk (showing latest 100). Audit matched rules below.
             </div>
             <table className="w-full text-left font-mono text-xs">
-              <thead className="bg-[#FAF8F3] text-[#5C6776] border-b border-[#E6E0D4]">
+              <thead className="bg-white text-[#5C6776] border-b border-[#E6E0D4]">
                 <tr>
                   <th className="p-2.5">Brand</th>
                   <th className="p-2.5">Product</th>
@@ -723,7 +723,7 @@ export function AdminClient({ initialAuthenticated }: { initialAuthenticated: bo
                     <td className="p-2.5">{item.brandSlug}</td>
                     <td className="p-2.5 font-sans font-medium text-[#0F1D32]">{item.name}</td>
                     <td className="p-2.5 text-[#5C6776]">{item.subcategory ?? "Out of scope"}</td>
-                    <td className="p-2.5 text-[#1B365D]">{item.matchedRuleId ?? "—"}</td>
+                    <td className="p-2.5 text-[#1B365D]">{item.matchedRuleId ?? "-"}</td>
                     <td className="p-2.5 tabular-nums">{formatCurrency(item.currentPriceCents)}</td>
                   </tr>
                 ))}
@@ -953,7 +953,7 @@ export function AdminClient({ initialAuthenticated }: { initialAuthenticated: bo
                           type="button"
                           disabled={busyId === `conf-ev-${ev.id}`}
                           onClick={() => void handleToggleConfirmSaleEvent(ev.id, !ev.confirmed)}
-                          className="rounded border border-[#0F1D32]/40 px-2 py-1 font-mono text-[10px] text-[#0F1D32] hover:bg-[#FAF8F3]"
+                          className="rounded border border-[#0F1D32]/40 px-2 py-1 font-mono text-[10px] text-[#0F1D32] hover:bg-white"
                         >
                           {ev.confirmed ? "Unconfirm" : "Confirm"}
                         </button>
@@ -994,7 +994,7 @@ export function AdminClient({ initialAuthenticated }: { initialAuthenticated: bo
                       {flag.brandSlug} · {flag.externalId}
                     </div>
                     <p className="text-sm font-medium text-[#0F1D32]">{flag.reason}</p>
-                    <pre className="text-[11px] font-mono bg-[#FAF8F3] p-2 rounded overflow-x-auto max-w-2xl">
+                    <pre className="text-[11px] font-mono bg-white p-2 rounded overflow-x-auto max-w-2xl">
                       {JSON.stringify(flag.payload, null, 2)}
                     </pre>
                   </div>
@@ -1031,7 +1031,7 @@ export function AdminClient({ initialAuthenticated }: { initialAuthenticated: bo
                 Recent Standalone Crawl Runs
               </div>
               <table className="w-full text-left font-mono text-xs">
-                <thead className="bg-[#FAF8F3] text-[#5C6776] border-b border-[#E6E0D4]">
+                <thead className="bg-white text-[#5C6776] border-b border-[#E6E0D4]">
                   <tr>
                     <th className="p-2.5">Brand</th>
                     <th className="p-2.5">Mode</th>
@@ -1068,8 +1068,8 @@ export function AdminClient({ initialAuthenticated }: { initialAuthenticated: bo
                         <td className="p-2.5 tabular-nums">{run.productsSeen}</td>
                         <td className="p-2.5 tabular-nums text-[#3E4C5E]">
                           {run.urlsDiscovered !== null && run.urlsDiscovered !== undefined
-                            ? `${run.urlsDiscovered} / ${run.urlsFetched ?? "—"} / ${run.urlsParsed ?? "—"} / ${run.urlsSkippedFresh ?? 0}`
-                            : "—"}
+                            ? `${run.urlsDiscovered} / ${run.urlsFetched ?? "-"} / ${run.urlsParsed ?? "-"} / ${run.urlsSkippedFresh ?? 0}`
+                            : "-"}
                         </td>
                         <td className="p-2.5 tabular-nums">{run.newProducts}</td>
                         <td className="p-2.5 tabular-nums">{run.priceChanges}</td>
@@ -1101,7 +1101,7 @@ export function AdminClient({ initialAuthenticated }: { initialAuthenticated: bo
                   </button>
                 ) : (
                   <span
-                    className="rounded border border-[#D8D0C0] bg-[#FAF8F3] px-3 py-1.5 font-mono text-[11px] text-[#5C6776]"
+                    className="rounded border border-[#D8D0C0] bg-white px-3 py-1.5 font-mono text-[11px] text-[#5C6776]"
                     title="Set GITHUB_TOKEN to trigger workflows from /admin, or run directly from GitHub Actions"
                   >
                     Crawl Now: Not configured (use GitHub Actions)
@@ -1142,12 +1142,12 @@ export function AdminClient({ initialAuthenticated }: { initialAuthenticated: bo
                           type="button"
                           disabled={busyId === `crawl-${b.slug}`}
                           onClick={() => void handleCrawlNow(b.slug)}
-                          className="rounded border border-[#0F1D32] px-2 py-1 font-mono text-[10px] text-[#0F1D32] hover:bg-[#FAF8F3]"
+                          className="rounded border border-[#0F1D32] px-2 py-1 font-mono text-[10px] text-[#0F1D32] hover:bg-white"
                         >
                           Run
                         </button>
                       ) : (
-                        <span className="rounded border border-[#E2DCD0] bg-[#FAF8F3] px-2 py-1 font-mono text-[10px] text-[#7A8490]">
+                        <span className="rounded border border-[#E2DCD0] bg-white px-2 py-1 font-mono text-[10px] text-[#7A8490]">
                           Not configured
                         </span>
                       )}

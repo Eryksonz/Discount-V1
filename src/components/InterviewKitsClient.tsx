@@ -81,23 +81,23 @@ export function InterviewKitsClient({
                 setTier(t.id);
                 void recompute({ tier: t.id, topSize, bottomSize, jacketSize, shoeSize, beltSize });
               }}
-              className={`text-left rounded-lg p-4 border transition-all ${
+              className={`text-left rounded-xl p-4 border transition-colors ${
                 active
-                  ? "bg-[#0F1D32] text-[#FAF8F3] border-[#0F1D32] shadow-sm"
-                  : "bg-white text-[#141A22] border-[#E2DCD0] hover:border-[#0F1D32]"
+                  ? "bg-[#0F2942] text-white border-[#0F2942]"
+                  : "bg-white text-[#0F172A] border-[#E2E8F0] hover:border-[#93C5FD]"
               }`}
             >
               <div className="flex items-center justify-between gap-2">
                 <span className="font-serif text-lg font-semibold">{t.label}</span>
                 <span
-                  className={`font-mono text-xs font-semibold px-2 py-0.5 rounded ${
-                    active ? "bg-[#B8924A]/25 text-[#E5C98B]" : "bg-[#EFEAE0] text-[#0F1D32]"
+                  className={`text-xs font-semibold px-2.5 py-0.5 rounded-full tabular-nums ${
+                    active ? "bg-[#1D4ED8] text-white" : "bg-[#EFF6FF] text-[#1D4ED8]"
                   }`}
                 >
-                  ≤ {formatCurrency(t.budgetCapCents)}
+                  Up to {formatCurrency(t.budgetCapCents)}
                 </span>
               </div>
-              <p className={`text-xs mt-1.5 ${active ? "text-[#CBD5E1]" : "text-[#5C6776]"}`}>
+              <p className={`text-xs mt-1.5 ${active ? "text-[#CBD5E1]" : "text-[#64748B]"}`}>
                 {t.subtitle}
               </p>
             </button>
@@ -105,299 +105,216 @@ export function InterviewKitsClient({
         })}
       </div>
 
-      {/* Size Filters */}
-      <div className="rounded-lg border border-[#E2DCD0] bg-white p-4 sm:p-5 space-y-3">
+      {/* Size Filters (open horizontal row, no heavy box) */}
+      <div className="border-y border-[#E2E8F0] py-4 space-y-3">
         <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-[#5C6776]">
+          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#64748B]">
             <SlidersHorizontal className="w-3.5 h-3.5" />
-            Optional Size Filters (In-Stock Only)
+            Size Filters
           </div>
           {loading && (
-            <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-[#7A6338]">
+            <span className="inline-flex items-center gap-1.5 text-xs text-[#1D4ED8]">
               <RefreshCw className="w-3 h-3 animate-spin" />
-              Solving bundle...
+              Updating kit...
             </span>
           )}
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-          <div>
-            <label className="block font-mono text-[10px] uppercase text-[#5C6776] mb-1">
-              Jacket / Blazer
-            </label>
-            <select
-              value={jacketSize}
-              onChange={(e) => {
-                const v = e.target.value;
+          {[
+            {
+              label: "Jacket / Blazer",
+              value: jacketSize,
+              options: availableSizes.jacket,
+              onChange: (v: string) => {
                 setJacketSize(v);
                 void recompute({ tier, topSize, bottomSize, jacketSize: v, shoeSize, beltSize });
-              }}
-              className="w-full rounded border border-[#D8D0C0] bg-white px-2.5 py-1.5 font-mono text-xs text-[#0F1D32]"
-            >
-              <option value="">Any in-stock</option>
-              {availableSizes.jacket.map((s) => (
-                <option key={s} value={s}>
-                  {s}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <label className="block font-mono text-[10px] uppercase text-[#5C6776] mb-1">
-              Shirt &amp; Layer
-            </label>
-            <select
-              value={topSize}
-              onChange={(e) => {
-                const v = e.target.value;
+              },
+            },
+            {
+              label: "Shirt & Layer",
+              value: topSize,
+              options: availableSizes.top,
+              onChange: (v: string) => {
                 setTopSize(v);
                 void recompute({ tier, topSize: v, bottomSize, jacketSize, shoeSize, beltSize });
-              }}
-              className="w-full rounded border border-[#D8D0C0] bg-white px-2.5 py-1.5 font-mono text-xs text-[#0F1D32]"
-            >
-              <option value="">Any in-stock</option>
-              {availableSizes.top.map((s) => (
-                <option key={s} value={s}>
-                  {s}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <label className="block font-mono text-[10px] uppercase text-[#5C6776] mb-1">
-              Trousers / Chinos
-            </label>
-            <select
-              value={bottomSize}
-              onChange={(e) => {
-                const v = e.target.value;
+              },
+            },
+            {
+              label: "Trousers / Chinos",
+              value: bottomSize,
+              options: availableSizes.bottom,
+              onChange: (v: string) => {
                 setBottomSize(v);
                 void recompute({ tier, topSize, bottomSize: v, jacketSize, shoeSize, beltSize });
-              }}
-              className="w-full rounded border border-[#D8D0C0] bg-white px-2.5 py-1.5 font-mono text-xs text-[#0F1D32]"
-            >
-              <option value="">Any in-stock</option>
-              {availableSizes.bottom.map((s) => (
-                <option key={s} value={s}>
-                  {s}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <label className="block font-mono text-[10px] uppercase text-[#5C6776] mb-1">
-              Dress Shoes
-            </label>
-            <select
-              value={shoeSize}
-              onChange={(e) => {
-                const v = e.target.value;
+              },
+            },
+            {
+              label: "Dress Shoes",
+              value: shoeSize,
+              options: availableSizes.shoes,
+              onChange: (v: string) => {
                 setShoeSize(v);
                 void recompute({ tier, topSize, bottomSize, jacketSize, shoeSize: v, beltSize });
-              }}
-              className="w-full rounded border border-[#D8D0C0] bg-white px-2.5 py-1.5 font-mono text-xs text-[#0F1D32]"
-            >
-              <option value="">Any in-stock</option>
-              {availableSizes.shoes.map((s) => (
-                <option key={s} value={s}>
-                  {s}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <label className="block font-mono text-[10px] uppercase text-[#5C6776] mb-1">
-              Belt (Optional)
-            </label>
-            <select
-              value={beltSize}
-              onChange={(e) => {
-                const v = e.target.value;
+              },
+            },
+            {
+              label: "Belt (Optional)",
+              value: beltSize,
+              options: availableSizes.belt,
+              onChange: (v: string) => {
                 setBeltSize(v);
                 void recompute({ tier, topSize, bottomSize, jacketSize, shoeSize, beltSize: v });
-              }}
-              className="w-full rounded border border-[#D8D0C0] bg-white px-2.5 py-1.5 font-mono text-xs text-[#0F1D32]"
-            >
-              <option value="">Any in-stock</option>
-              {availableSizes.belt.map((s) => (
-                <option key={s} value={s}>
-                  {s}
-                </option>
-              ))}
-            </select>
-          </div>
+              },
+            },
+          ].map((f) => (
+            <div key={f.label}>
+              <label className="block text-[11px] font-medium text-[#64748B] mb-1">
+                {f.label}
+              </label>
+              <select
+                value={f.value}
+                onChange={(e) => f.onChange(e.target.value)}
+                className="w-full rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-xs text-[#0F172A] focus:border-[#1D4ED8] focus:outline-none"
+              >
+                <option value="">Any in-stock</option>
+                {f.options.map((s) => (
+                  <option key={s} value={s}>
+                    {s}
+                  </option>
+                ))}
+              </select>
+            </div>
+          ))}
         </div>
       </div>
 
-      {/* Summary Strip */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="rounded-lg border border-[#E2DCD0] bg-white p-4">
-          <div className="font-mono text-[10px] uppercase tracking-wider text-[#5C6776]">
-            Kit Total
-          </div>
-          <div className="font-mono text-2xl font-semibold text-[#0F1D32] mt-1 tabular-nums">
+      {/* Inline Summary Strip (no 4 boxes) */}
+      <div className="flex flex-wrap items-center gap-x-8 gap-y-3">
+        <div>
+          <div className="text-xs text-[#64748B]">Kit Total</div>
+          <div className="font-serif text-2xl font-semibold text-[#0F172A] tabular-nums">
             {formatCurrency(kit.totalPriceCents)}
           </div>
-          <div className="font-mono text-[11px] text-[#14532D]">
-            {formatCurrency(kit.remainingBudgetCents)} under {formatCurrency(kit.tier.budgetCapCents)} cap
+          <div className="text-xs text-[#1D4ED8]">
+            {formatCurrency(kit.remainingBudgetCents)} under cap
           </div>
         </div>
-        <div className="rounded-lg border border-[#E2DCD0] bg-white p-4">
-          <div className="font-mono text-[10px] uppercase tracking-wider text-[#5C6776]">
-            Required Slots
-          </div>
-          <div className="font-mono text-2xl font-semibold text-[#0F1D32] mt-1 tabular-nums">
+        <div className="h-10 w-px bg-[#E2E8F0]" />
+        <div>
+          <div className="text-xs text-[#64748B]">Required Slots</div>
+          <div className="font-serif text-2xl font-semibold text-[#0F172A] tabular-nums">
             {kit.requiredFilledCount} / {kit.requiredTotalCount}
           </div>
-          <div className="font-mono text-[11px] text-[#5C6776]">
-            {kit.filledCount} / {kit.totalSlots} incl. optional belt
-          </div>
+          <div className="text-xs text-[#64748B]">{kit.filledCount} total incl. belt</div>
         </div>
-        <div className="rounded-lg border border-[#E2DCD0] bg-white p-4">
-          <div className="font-mono text-[10px] uppercase tracking-wider text-[#5C6776]">
-            Avg Deal Score
-          </div>
-          <div className="font-mono text-2xl font-semibold text-[#0F1D32] mt-1 tabular-nums">
+        <div className="h-10 w-px bg-[#E2E8F0]" />
+        <div>
+          <div className="text-xs text-[#64748B]">Avg Deal Score</div>
+          <div className="font-serif text-2xl font-semibold text-[#0F172A] tabular-nums">
             {kit.averageDealScore} / 100
           </div>
-          <div className="font-mono text-[11px] text-[#5C6776]">
-            Sum: {kit.totalDealScore} pts
-          </div>
+          <div className="text-xs text-[#64748B]">{kit.totalDealScore} total pts</div>
         </div>
-        <div className="rounded-lg border border-[#E2DCD0] bg-white p-4">
-          <div className="font-mono text-[10px] uppercase tracking-wider text-[#5C6776]">
-            Brand Diversity
+        <div className="h-10 w-px bg-[#E2E8F0]" />
+        <div>
+          <div className="text-xs text-[#64748B]">Brands</div>
+          <div className="font-serif text-2xl font-semibold text-[#0F172A] tabular-nums">
+            {Object.keys(kit.brandCounts).length}
           </div>
-          <div className="font-mono text-2xl font-semibold text-[#0F1D32] mt-1 tabular-nums">
-            {Object.keys(kit.brandCounts).length} brands
-          </div>
-          <div className="font-mono text-[11px] text-[#5C6776]">
-            Max {kit.maxItemsPerBrand} items / brand
-          </div>
+          <div className="text-xs text-[#64748B]">Max {kit.maxItemsPerBrand} / brand</div>
         </div>
       </div>
 
       {/* Graceful Degradation Notice */}
       {kit.degraded && (
-        <div className="rounded-lg border border-[#D97706]/40 bg-[#FEF3C7]/60 p-4 flex items-start gap-3 text-xs text-[#92400E]">
-          <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+        <div className="rounded-lg bg-[#EFF6FF] p-4 flex items-start gap-3 text-xs text-[#0F2942]">
+          <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-[#1D4ED8]" />
           <div>
-            <span className="font-semibold">Partial kit notice:</span> One or more required slots
-            did not have enough compliant in-stock inventory meeting the neutral palette, formality
-            floor, color-pairing rules, and budget cap. Tape &amp; Tailor leaves those slots open
-            instead of relaxing quality or formality rules.
+            <strong>Partial kit:</strong> One or more slots lacked compliant in-stock inventory
+            under this budget cap. Office Rack leaves those slots open rather than relaxing
+            formality or color rules.
           </div>
         </div>
       )}
 
-      {/* Slot Cards */}
-      <div className="space-y-4">
+      {/* Slot Rows */}
+      <div className="divide-y divide-[#E2E8F0] border-t border-[#E2E8F0]">
         {kit.slots.map((entry) => (
-          <div
-            key={entry.slot.id}
-            className="rounded-lg border border-[#E2DCD0] bg-white p-4 sm:p-5"
-          >
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-[#EDE7DB]">
+          <div key={entry.slot.id} className="py-6 space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <Briefcase className="w-4 h-4 text-[#B8924A]" />
-                  <h2 className="font-serif text-lg font-semibold text-[#0F1D32]">
+                  <Briefcase className="w-4 h-4 text-[#1D4ED8]" />
+                  <h2 className="font-serif text-lg font-semibold text-[#0F172A]">
                     {entry.slot.label}
                   </h2>
-                  <span
-                    className={`rounded px-1.5 py-0.5 font-mono text-[10px] uppercase ${
-                      entry.slot.required
-                        ? "bg-[#0F1D32]/10 text-[#0F1D32]"
-                        : "bg-[#EFEAE0] text-[#5C6776]"
-                    }`}
-                  >
-                    {entry.slot.required ? "Required" : "Optional"}
-                  </span>
-                  <span className="rounded bg-[#FAF5E8] border border-[#E5C98B]/50 px-1.5 py-0.5 font-mono text-[10px] text-[#7A6338]">
-                    Min formality: {entry.minFormality}
+                  <span className="text-xs text-[#64748B]">
+                    {entry.slot.required ? "Required" : "Optional"} · {entry.minFormality}+
                   </span>
                 </div>
-                <p className="text-xs text-[#5C6776] mt-0.5">{entry.slot.description}</p>
+                <p className="text-xs text-[#64748B] mt-0.5">{entry.slot.description}</p>
               </div>
               <span
-                className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider self-start sm:self-center ${
+                className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium self-start sm:self-center ${
                   entry.status === "filled"
-                    ? "bg-[#E8F3EC] text-[#14532D]"
-                    : "bg-[#EFEAE0] text-[#7A6338]"
+                    ? "bg-[#EFF6FF] text-[#1D4ED8]"
+                    : "bg-[#F1F5F9] text-[#64748B]"
                 }`}
               >
                 {entry.status === "filled" ? (
                   <>
-                    <CheckCircle2 className="w-3 h-3" />
-                    Selected ({entry.eligibleCount} compliant)
+                    <CheckCircle2 className="w-3.5 h-3.5" />
+                    Selected ({entry.eligibleCount} eligible)
                   </>
                 ) : (
-                  "Not enough in-scope inventory yet"
+                  "Not enough inventory yet"
                 )}
               </span>
             </div>
 
             {entry.item ? (
-              <div className="pt-4 flex flex-col sm:flex-row gap-4 items-start">
-                <div className="relative w-24 h-28 rounded border border-[#EDE7DB] bg-[#FAF8F3] overflow-hidden shrink-0">
+              <div className="flex flex-col sm:flex-row gap-5 items-start">
+                <div className="relative w-28 h-32 rounded-lg bg-[#F8FAFC] overflow-hidden shrink-0">
                   {entry.item.imageUrl ? (
                     <Image
                       src={entry.item.imageUrl}
                       alt={entry.item.name}
                       fill
-                      sizes="96px"
-                      className="object-cover"
+                      sizes="112px"
+                      className="object-contain object-center p-1.5"
                     />
                   ) : (
-                    <div className="w-full h-full flex items-center justify-center font-mono text-xs text-[#8A94A3]">
+                    <div className="w-full h-full flex items-center justify-center text-xs text-[#94A3B8]">
                       {entry.item.brandCode}
                     </div>
                   )}
                 </div>
 
                 <div className="flex-1 min-w-0 space-y-2">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="rounded bg-[#0F1D32] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#E5C98B]">
-                      {entry.item.brandCode}
-                    </span>
-                    <span className="text-xs font-medium text-[#5C6776]">
-                      {entry.item.brandName}
-                    </span>
-                    {entry.item.subcategory && (
-                      <span className="text-xs text-[#7A8490]">· {entry.item.subcategory}</span>
-                    )}
-                    {entry.matchedColor && (
-                      <span className="rounded bg-[#EFEAE0] px-1.5 py-0.5 font-mono text-[10px] text-[#0F1D32]">
-                        Color: {entry.matchedColor}
-                      </span>
-                    )}
-                    {entry.itemFormality && (
-                      <span className="rounded bg-[#E8F3EC] px-1.5 py-0.5 font-mono text-[10px] text-[#14532D]">
-                        Formality: {entry.itemFormality}
-                      </span>
-                    )}
+                  <div className="flex flex-wrap items-center gap-2 text-xs text-[#64748B]">
+                    <span className="font-semibold text-[#1D4ED8]">{entry.item.brandName}</span>
+                    {entry.item.subcategory && <span>· {entry.item.subcategory}</span>}
+                    {entry.matchedColor && <span>· {entry.matchedColor}</span>}
                   </div>
 
                   <Link
                     href={`/p/${entry.item.slug}`}
-                    className="block font-serif text-base sm:text-lg font-semibold text-[#0F1D32] hover:underline"
+                    className="block font-serif text-lg font-semibold text-[#0F172A] hover:text-[#1D4ED8]"
                   >
                     {entry.item.name}
                   </Link>
 
-                  <div className="rounded bg-[#FAF8F3] border border-[#EDE7DB] px-3 py-2 font-mono text-xs text-[#3E4C5E]">
-                    <span className="font-semibold text-[#0F1D32]">Why selected: </span>
-                    {entry.selectionReason}
-                  </div>
+                  <p className="text-xs text-[#475569]">{entry.selectionReason}</p>
 
                   <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-                    <div className="flex items-baseline gap-2.5">
-                      <span className="font-mono text-lg font-bold text-[#0F1D32] tabular-nums">
+                    <div className="flex items-baseline gap-2">
+                      <span className="text-lg font-bold text-[#0F172A] tabular-nums">
                         {formatCurrency(entry.item.currentPriceCents)}
                       </span>
                       {entry.item.originalPriceCents > entry.item.currentPriceCents && (
-                        <span className="font-mono text-xs text-[#7A8490] line-through tabular-nums">
-                          Brand-listed {formatCurrency(entry.item.originalPriceCents)}
+                        <span className="text-xs text-[#94A3B8] line-through tabular-nums">
+                          {formatCurrency(entry.item.originalPriceCents)}
                         </span>
                       )}
                     </div>
@@ -405,15 +322,15 @@ export function InterviewKitsClient({
                     <div className="flex items-center gap-3">
                       <Link
                         href={`/p/${entry.item.slug}`}
-                        className="font-mono text-xs font-semibold text-[#0F1D32] hover:underline"
+                        className="text-xs font-semibold text-[#1D4ED8] hover:underline"
                       >
-                        Price history →
+                        Price chart →
                       </Link>
                       <a
                         href={`/go/${entry.item.id}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 rounded bg-[#0F1D32] px-3 py-1.5 font-mono text-xs font-semibold text-[#FAF8F3] hover:bg-[#1B365D] transition-colors"
+                        className="inline-flex items-center gap-1.5 rounded-lg bg-[#0F2942] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#1D4ED8] transition-colors"
                       >
                         Shop at {entry.item.brandName}
                         <ExternalLink className="w-3 h-3" />
@@ -423,7 +340,7 @@ export function InterviewKitsClient({
                 </div>
               </div>
             ) : (
-              <div className="pt-4 text-xs text-[#5C6776]">{entry.selectionReason}</div>
+              <p className="text-xs text-[#64748B]">{entry.selectionReason}</p>
             )}
           </div>
         ))}

@@ -7,9 +7,9 @@ export const PRODUCT_CATEGORIES = [
   },
   {
     slug: "polos",
-    label: "Polos",
-    shortLabel: "Polos",
-    subcategories: ["Performance Polo", "Pique Polo", "Knit Polo"],
+    label: "Polos & Collared Short-Sleeves",
+    shortLabel: "Polos & Short-Sleeve",
+    subcategories: ["Performance Polo", "Pique Polo", "Knit Polo", "Collared Short-Sleeve"],
   },
   {
     slug: "dress-shirts-ocbds",

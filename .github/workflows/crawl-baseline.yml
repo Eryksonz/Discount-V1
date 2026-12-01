@@ -1,9 +1,11 @@
-name: Baseline Daily Crawl
+name: Scheduled Price Crawl (Every 6 Hours)
 
 on:
   schedule:
-    # Daily incremental baseline crawl at 06:00 UTC (never runs --force-refresh)
-    - cron: "0 6 * * *"
+    # Runs every 6 hours (00:00, 06:00, 12:00, 18:00 UTC) for fast Shopify brands (faherty, bonobos),
+    # plus incremental sitemap brands (brooks-brothers, vineyard-vines) once daily on the 06:00 UTC tick.
+    # Free tier budget: ~1,440 min/mo on a private repo (<2,000 free min/mo), or unlimited $0 on a public repo.
+    - cron: "0 */6 * * *"
   workflow_dispatch:
     inputs:
       brand:
@@ -37,9 +39,7 @@ on:
         required: false
         default: ""
 
-# Single shared concurrency group across ALL crawler workflows so an "all brands" scheduled run
-# and a single-brand manual run can NEVER overlap and hit the same domain at twice the rate.
-# Note: GitHub keeps at most 1 pending run per concurrency group — start manual runs one at a time.
+# Single shared concurrency group across ALL crawler workflows so scheduled and manual runs never overlap.
 concurrency:
   group: tape-and-tailor-crawl
   cancel-in-progress: false
@@ -47,8 +47,7 @@ concurrency:
 jobs:
   crawl:
     runs-on: ubuntu-latest
-    # Manual workflow_dispatch gets 150m (fits a full ~101m forced Brooks Brothers pass in one job);
-    # scheduled cron runs stay tightly capped at 35m.
+    # Manual workflow_dispatch gets 150m; scheduled 6-hour cron runs stay tightly capped at 35m.
     timeout-minutes: ${{ github.event_name == 'workflow_dispatch' && 150 || 35 }}
     steps:
       - name: Checkout repository
@@ -99,8 +98,14 @@ jobs:
             MODE="${{ github.event.inputs.mode || 'manual' }}"
             npx tsx crawler/run.ts $BRAND_ARG --mode=$MODE $OFFSET_ARG $MAX_ARG $FORCE_ARG $SKIP_ARG
           else
-            # Scheduled cron runs ALWAYS use normal incremental baseline mode (never --force-refresh)
-            npx tsx crawler/run.ts --mode=baseline
+            # Every 6 hours: fast Shopify catalog check (faherty, bonobos).
+            # Once daily at 06:00 UTC: also run incremental sitemap check for brooks-brothers & vineyard-vines.
+            UTC_HOUR=$(date -u +%H)
+            if [ "$UTC_HOUR" = "06" ]; then
+              npx tsx crawler/run.ts --mode=baseline
+            else
+              npx tsx crawler/run.ts --brand=faherty,bonobos --mode=baseline
+            fi
           fi
 
       - name: Evaluate price-drop alerts (no-op when ALERTS_MODE=local)

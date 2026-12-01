@@ -1,8 +1,8 @@
-# Tape & Tailor
+# Office Rack
 
 A free, non-commercial, deterministic menswear price tracker for college students and young professionals. Pulls public prices directly from brand websites, tracks 90-day time-weighted medians, exposes perpetual "always-on-sale" markups, and links directly to each brand's official product page.
 
-**Non-commercial & independent:** This site has no affiliate links and earns no revenue. Tape & Tailor is not affiliated with, sponsored by, or endorsed by any of the brands listed. Four-character brand codes (`PMLR`, `BRKS`, `FHRT`, `BNBS`, etc.) are internal catalog identifiers, not stock quotes.
+**Non-commercial & independent:** This site has no affiliate links and earns no revenue. Office Rack is not affiliated with, sponsored by, or endorsed by any of the brands listed. Four-character brand codes (`PMLR`, `BRKS`, `FHRT`, `BNBS`, etc.) are internal catalog identifiers, not stock quotes.
 
 **Fully deterministic backend:** Zero LLM/AI calls or AI API keys anywhere at runtime. Every classification, formality level, deal label, 0–100 deal score, Interview Kit pick, and product history note is derived strictly from stored data, explicit thresholds, and unit-tested rules.
 
@@ -91,14 +91,13 @@ By default, **`SITE_INDEXING` is `"off"`** so staging or pre-launch `*.vercel.ap
 
 Scheduled cron runs (`crawl-baseline.yml` & `crawl-high-freq.yml`) **always** run in normal incremental mode; `--force-refresh` is strictly restricted to manual `workflow_dispatch`. Note that GitHub Actions bills each job rounded **up to the next whole minute** (so an idle 40-second run still bills **1 full minute**).
 
-### Scheduled Runs (Automatic Monthly Baseline)
+### Scheduled Runs (Automatic Every 6 Hours — $0/month)
 | Workflow | Schedule | Mode | Est. Billed / Run | Runs / Month | Est. Monthly Minutes |
 | --- | --- | --- | ---: | ---: | ---: |
-| `crawl-baseline.yml` | Daily (`0 6 * * *`) | Incremental (`--mode=baseline`, timeout 35m) | ~15–19 min | 30 | **~450–570 min** |
-| `crawl-high-freq.yml` (idle — 0 brands opted in) | Every 4h (`0 */4 * * *`) | Exits after DB check (`checkout` + `npm ci` ≈ 45s -> **1 billed min**) | **1 min** | 180 | **~180 min** |
-| `crawl-high-freq.yml` (active sale windows, e.g. 4 days/mo) | Every 4h during active `sale_events` | Opt-in incremental (replaces 24 of the 180 idle runs) | ~12 min | 24 | **+264 min net** |
-| **Scheduled Monthly Total (no active sale events)** | | | | | **~630–750 min / mo (~32–38% of Free 2,000m)** |
-| **Scheduled Monthly Total (4 active sale days/mo)** | | | | | **~894–1,014 min / mo (~45–51% of Free 2,000m)** |
+| `crawl-baseline.yml` (00:00, 12:00, 18:00 UTC) | Every 6h (`0 */6 * * *`) | Shopify fast refresh (`faherty,bonobos`) | ~10 min | 90 | **~900 min** |
+| `crawl-baseline.yml` (06:00 UTC daily tick) | Daily (`06:00 UTC`) | All 4 brands incremental (`faherty,bonobos,brooks-brothers,vineyard-vines`) | ~18 min | 30 | **~540 min** |
+| `crawl-high-freq.yml` | Manual `workflow_dispatch` only | Opt-in extra pass during major sales | 0 min scheduled | 0 | **0 min** |
+| **Scheduled Monthly Total** | | | | **120 runs/mo** | **~1,440 min / mo (~72% of Free 2,000m private, or unlimited $0 public)** |
 
 **Options to cut scheduled Actions minutes:**
 1. **Disable `crawl-high-freq.yml` in GitHub → Actions** until at least one brand is explicitly opted in (saves **~180–444 min/mo** immediately).

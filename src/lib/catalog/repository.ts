@@ -12,7 +12,7 @@ export interface CatalogQueryParams {
   minPrice?: number;
   maxPrice?: number;
   minDiscountVsMedian?: number;
-  dealSignal?: "all" | "lowest_90d" | "real_deal" | "verified_only";
+  dealSignal?: "all" | "on_sale" | "price_dropped" | "lowest_90d" | "real_deal" | "verified_only";
   inStockOnly?: boolean;
   sort?: "score_desc" | "discount_desc" | "price_asc" | "price_desc" | "newest_drop";
   page?: number;
@@ -100,8 +100,11 @@ export interface CatalogFeedResponse {
   activePromosByBrand: Record<string, ActiveBrandPromo>;
   items: ProductFeedItem[];
   marketStats: {
+    onSaleCount: number;
+    priceDroppedCount: number;
     verifiedDealsCount: number;
     lowest90dCount: number;
+    realDealCount: number;
     medianVerifiedSavingsPct: number;
     brandsTracked: number;
     lastCheckedAt: string;
@@ -123,7 +126,7 @@ export function isDemoModeEnabled(): boolean {
 function assertDemoFallbackAllowed(reason: string): void {
   if (!isDemoModeEnabled()) {
     throw new Error(
-      `[Tape & Tailor] ${reason}. Refusing silent fallback to demo data. Configure DATABASE_URL for PostgreSQL or explicitly set DEMO_MODE=true for local demo previews.`
+      `[Office Rack] ${reason}. Refusing silent fallback to demo data. Configure DATABASE_URL for PostgreSQL or explicitly set DEMO_MODE=true for local demo previews.`
     );
   }
 }
@@ -354,7 +357,11 @@ export async function queryCatalogFeed(
         whereClauses.push(`p.pct_below_median >= ${pRef}`);
       }
 
-      if (params.dealSignal === "lowest_90d") {
+      if (params.dealSignal === "on_sale") {
+        whereClauses.push(`p.original_price_cents > p.current_price_cents`);
+      } else if (params.dealSignal === "price_dropped") {
+        whereClauses.push(`p.last_price_change_cents < 0`);
+      } else if (params.dealSignal === "lowest_90d") {
         whereClauses.push(`p.deal_label = 'Lowest in 90 days'`);
       } else if (params.dealSignal === "real_deal") {
         whereClauses.push(`p.deal_label = 'Real deal'`);
@@ -418,8 +425,11 @@ export async function queryCatalogFeed(
             count(*) FILTER (WHERE classification_status = 'unclassified')::int AS unclassified_count,
             count(*) FILTER (WHERE classification_status IN ('classified', 'manual') AND data_source = 'crawler')::int AS live_count,
             count(*) FILTER (WHERE classification_status IN ('classified', 'manual') AND data_source = 'demo')::int AS demo_count,
+            count(*) FILTER (WHERE classification_status IN ('classified', 'manual') AND original_price_cents > current_price_cents)::int AS on_sale_count,
+            count(*) FILTER (WHERE classification_status IN ('classified', 'manual') AND last_price_change_cents < 0)::int AS price_dropped_count,
             count(*) FILTER (WHERE classification_status IN ('classified', 'manual') AND deal_label IN ('Lowest in 90 days', 'Real deal'))::int AS verified_deals,
             count(*) FILTER (WHERE classification_status IN ('classified', 'manual') AND deal_label = 'Lowest in 90 days')::int AS lowest_90d,
+            count(*) FILTER (WHERE classification_status IN ('classified', 'manual') AND deal_label = 'Real deal')::int AS real_deal_count,
             COALESCE(
               ROUND(
                 percentile_cont(0.5) WITHIN GROUP (ORDER BY pct_below_median)
@@ -578,8 +588,11 @@ export async function queryCatalogFeed(
         activePromosByBrand,
         items,
         marketStats: {
+          onSaleCount: Number(summary?.on_sale_count ?? 0),
+          priceDroppedCount: Number(summary?.price_dropped_count ?? 0),
           verifiedDealsCount: Number(summary?.verified_deals ?? 0),
           lowest90dCount: Number(summary?.lowest_90d ?? 0),
+          realDealCount: Number(summary?.real_deal_count ?? 0),
           medianVerifiedSavingsPct: Number(summary?.med_savings ?? 0),
           brandsTracked: BRANDS.length,
           lastCheckedAt: summary?.last_checked_at
@@ -595,7 +608,7 @@ export async function queryCatalogFeed(
       };
     } catch (err) {
       if (process.env.NODE_ENV === "production" || !isDemoModeEnabled()) {
-        throw new Error(`[Tape & Tailor] PostgreSQL query failed: ${(err as Error).message}`);
+        throw new Error(`[Office Rack] PostgreSQL query failed: ${(err as Error).message}`);
       }
     }
   }
@@ -646,7 +659,11 @@ export async function queryCatalogFeed(
   if (typeof params.minDiscountVsMedian === "number" && params.minDiscountVsMedian > 0) {
     filtered = filtered.filter((i) => i.pctBelowMedian >= params.minDiscountVsMedian!);
   }
-  if (params.dealSignal === "lowest_90d") {
+  if (params.dealSignal === "on_sale") {
+    filtered = filtered.filter((i) => i.originalPriceCents > i.currentPriceCents);
+  } else if (params.dealSignal === "price_dropped") {
+    filtered = filtered.filter((i) => i.lastPriceChangeCents < 0);
+  } else if (params.dealSignal === "lowest_90d") {
     filtered = filtered.filter((i) => i.dealLabel === "Lowest in 90 days");
   } else if (params.dealSignal === "real_deal") {
     filtered = filtered.filter((i) => i.dealLabel === "Real deal");
@@ -677,10 +694,13 @@ export async function queryCatalogFeed(
     }
   });
 
+  const onSale = classified.filter((i) => i.originalPriceCents > i.currentPriceCents);
+  const priceDropped = classified.filter((i) => i.lastPriceChangeCents < 0);
   const verified = classified.filter(
     (i) => i.dealLabel === "Lowest in 90 days" || i.dealLabel === "Real deal"
   );
   const lowest90d = classified.filter((i) => i.dealLabel === "Lowest in 90 days");
+  const realDeals = classified.filter((i) => i.dealLabel === "Real deal");
   const brandCounts: Record<string, number> = {};
   const categoryCounts: Record<string, number> = {};
   const sizeSet = new Set<string>();
@@ -705,8 +725,11 @@ export async function queryCatalogFeed(
     activePromosByBrand: {},
     items: filtered.slice(offset, offset + pageSize),
     marketStats: {
+      onSaleCount: onSale.length,
+      priceDroppedCount: priceDropped.length,
       verifiedDealsCount: verified.length,
       lowest90dCount: lowest90d.length,
+      realDealCount: realDeals.length,
       medianVerifiedSavingsPct: 24,
       brandsTracked: BRANDS.length,
       lastCheckedAt: new Date().toISOString(),

@@ -60,16 +60,16 @@ export function StudentDiscountsClient({
   return (
     <div className="space-y-10">
       {/* Provider Filter */}
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center gap-1.5">
         {providers.map((prov) => (
           <button
             key={prov}
             type="button"
             onClick={() => setProviderFilter(prov)}
-            className={`rounded-md px-3 py-1.5 font-mono text-xs border transition-colors ${
+            className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors ${
               providerFilter === prov
-                ? "bg-[#0F1D32] text-[#FAF8F3] border-[#0F1D32]"
-                : "bg-white text-[#3E4C5E] border-[#DDD5C7] hover:border-[#0F1D32]"
+                ? "bg-[#0F2942] text-white"
+                : "bg-[#F8FAFC] text-[#475569] hover:bg-[#EFF6FF] hover:text-[#1D4ED8]"
             }`}
           >
             {prov === "all" ? "All Platforms" : prov}
@@ -80,58 +80,47 @@ export function StudentDiscountsClient({
       {/* Verified Section */}
       <section className="space-y-4">
         <div className="flex items-center gap-2">
-          <CheckCircle2 className="w-4 h-4 text-[#14532D]" />
-          <h2 className="font-serif text-xl font-semibold text-[#0F1D32]">
+          <CheckCircle2 className="w-4 h-4 text-[#1D4ED8]" />
+          <h2 className="font-serif text-xl font-semibold text-[#0F172A]">
             Verified Student Offers ({filteredVerified.length})
           </h2>
         </div>
 
         {filteredVerified.length === 0 ? (
-          <div className="rounded-lg border border-[#E2DCD0] bg-white p-6 text-sm text-[#4B5869] space-y-1.5">
-            <div className="font-semibold text-[#0F1D32]">
-              No student offers are currently marked verified in our database.
-            </div>
-            <p className="text-xs leading-relaxed">
-              Tape &amp; Tailor only publishes student discount percentages and terms here after an
-              editor has directly verified the live offer and recorded a verification date. Until
-              then, use the direct links below to check each brand&apos;s site directly.
-            </p>
-          </div>
+          <p className="text-sm text-[#64748B]">
+            No student offers are marked verified yet. Use the direct links below to confirm live
+            student terms on each brand&apos;s site.
+          </p>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             {filteredVerified.map((item) => (
               <div
                 key={item.id}
-                className="rounded-lg border-2 border-[#14532D]/25 bg-white p-5 flex flex-col justify-between gap-4 shadow-xs"
+                className="rounded-xl border border-[#BFDBFE] bg-[#F8FAFC] p-5 flex flex-col justify-between gap-4"
               >
-                <div className="space-y-2.5">
+                <div className="space-y-2">
                   <div className="flex items-start justify-between gap-3">
-                    <div className="flex items-center gap-2">
-                      <span className="rounded bg-[#0F1D32] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#E5C98B]">
-                        {item.brandCode}
-                      </span>
-                      <h3 className="font-serif text-lg font-semibold text-[#0F1D32]">
-                        {item.brandName}
-                      </h3>
-                    </div>
-                    <span className="inline-flex items-center gap-1 rounded-full bg-[#E8F3EC] px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[#14532D]">
-                      <GraduationCap className="w-3 h-3" />
+                    <h3 className="font-serif text-lg font-semibold text-[#0F172A]">
+                      {item.brandName}
+                    </h3>
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[#EFF6FF] px-2.5 py-0.5 text-xs font-medium text-[#1D4ED8]">
+                      <GraduationCap className="w-3.5 h-3.5" />
                       {item.provider}
                     </span>
                   </div>
 
-                  <div className="text-base font-semibold text-[#14532D]">{item.offerText}</div>
+                  <div className="text-base font-semibold text-[#1D4ED8]">{item.offerText}</div>
                   {item.promoCode && (
-                    <div className="font-mono text-xs text-[#7A6338]">
+                    <div className="text-xs text-[#0F2942]">
                       Code: <span className="font-semibold">{item.promoCode}</span>
                     </div>
                   )}
-                  <p className="text-xs text-[#4B5869] leading-relaxed">{item.terms}</p>
+                  <p className="text-xs text-[#475569] leading-relaxed">{item.terms}</p>
                 </div>
 
-                <div className="pt-3 border-t border-[#EDE7DB] flex items-center justify-between gap-2 text-xs">
-                  <span className="font-mono text-[11px] text-[#14532D]">
-                    Last verified:{" "}
+                <div className="pt-3 border-t border-[#E2E8F0] flex items-center justify-between gap-2 text-xs">
+                  <span className="text-[#64748B]">
+                    Verified{" "}
                     {new Date(item.verifiedAt).toLocaleDateString("en-US", {
                       month: "short",
                       day: "numeric",
@@ -142,7 +131,7 @@ export function StudentDiscountsClient({
                     {item.ingestionStatus === "active" && (
                       <Link
                         href={`/?brands=${item.brandSlug}`}
-                        className="font-mono text-[11px] font-semibold text-[#0F1D32] hover:underline"
+                        className="font-semibold text-[#1D4ED8] hover:underline"
                       >
                         Tracked items
                       </Link>
@@ -151,9 +140,9 @@ export function StudentDiscountsClient({
                       href={item.sourceUrl || item.brandUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 font-mono text-[11px] text-[#5C6776] hover:text-[#0F1D32]"
+                      className="inline-flex items-center gap-1 text-[#475569] hover:text-[#0F172A]"
                     >
-                      Verify on brand site
+                      Brand site
                       <ExternalLink className="w-3 h-3" />
                     </a>
                   </div>
@@ -164,36 +153,28 @@ export function StudentDiscountsClient({
         )}
       </section>
 
-      {/* Unverified "Check the brand's site" Section */}
-      <section className="space-y-4">
+      {/* Unverified Brand Links */}
+      <section className="space-y-3 pt-4 border-t border-[#E2E8F0]">
         <div className="flex items-center gap-2">
-          <HelpCircle className="w-4 h-4 text-[#7A6338]" />
-          <h2 className="font-serif text-xl font-semibold text-[#0F1D32]">
-            Check the Brand&apos;s Site ({filteredUnverified.length})
+          <HelpCircle className="w-4 h-4 text-[#64748B]" />
+          <h2 className="font-serif text-xl font-semibold text-[#0F172A]">
+            Check Directly ({filteredUnverified.length})
           </h2>
         </div>
-        <p className="text-xs text-[#5C6776] max-w-2xl">
-          These brands have historically used the listed student verification platforms, but their
-          current discount rates, exclusions, and eligibility terms have not been manually verified
-          in our database. Check the brand&apos;s website directly before ordering.
+        <p className="text-xs text-[#64748B]">
+          Confirm current student eligibility and exclusions directly on each retailer&apos;s site.
         </p>
 
-        <div className="rounded-lg border border-[#E2DCD0] bg-white divide-y divide-[#EDE7DB]">
+        <div className="divide-y divide-[#E2E8F0]">
           {filteredUnverified.map((item) => (
             <div
               key={`${item.brandSlug}-${item.provider}`}
-              className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+              className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
             >
               <div className="flex flex-wrap items-center gap-2.5">
-                <span className="rounded bg-[#EFEAE0] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#0F1D32]">
-                  {item.brandCode}
-                </span>
-                <span className="font-semibold text-sm text-[#0F1D32]">{item.brandName}</span>
-                <span className="rounded-full bg-[#FAF5E8] border border-[#E5C98B]/60 px-2.5 py-0.5 font-mono text-[10px] text-[#7A6338]">
-                  Platform: {item.provider}
-                </span>
-                <span className="font-mono text-[10px] uppercase tracking-wider text-[#7A8490]">
-                  Unverified
+                <span className="font-semibold text-sm text-[#0F172A]">{item.brandName}</span>
+                <span className="rounded-full bg-[#F1F5F9] px-2.5 py-0.5 text-xs text-[#475569]">
+                  {item.provider}
                 </span>
               </div>
 
@@ -201,18 +182,18 @@ export function StudentDiscountsClient({
                 {item.ingestionStatus === "active" && (
                   <Link
                     href={`/?brands=${item.brandSlug}`}
-                    className="font-mono text-[11px] font-semibold text-[#0F1D32] hover:underline"
+                    className="font-medium text-[#1D4ED8] hover:underline"
                   >
-                    View price feed
+                    View prices
                   </Link>
                 )}
                 <a
                   href={item.brandUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 rounded border border-[#D8D0C0] px-2.5 py-1 font-mono text-[11px] font-semibold text-[#0F1D32] hover:border-[#0F1D32]"
+                  className="inline-flex items-center gap-1 font-medium text-[#0F2942] hover:text-[#1D4ED8]"
                 >
-                  Check brand site
+                  Check site
                   <ExternalLink className="w-3 h-3" />
                 </a>
               </div>

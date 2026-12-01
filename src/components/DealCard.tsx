@@ -15,38 +15,49 @@ interface DealCardProps {
   item: ProductFeedItem;
 }
 
-function getSignalStyles(dealLabel: string, historyDays: number) {
+function getSignalStyles(
+  dealLabel: string,
+  historyDays: number,
+  pctBelowOriginal: number
+) {
   if (historyDays < DEAL_THRESHOLDS.minHistoryDays) {
+    if (pctBelowOriginal >= 5) {
+      return {
+        text: `${Math.round(pctBelowOriginal)}% off brand list`,
+        className: "text-[#1D4ED8] bg-[#EFF6FF]",
+        dot: "bg-[#2563EB]",
+      };
+    }
     return {
-      text: `Building price history (${historyDays}/${DEAL_THRESHOLDS.minHistoryDays}d)`,
-      className: "bg-[#F3EFE6] text-[#5C6776] border-[#D8D0C0]",
-      dot: "bg-[#8B95A1]",
+      text: `Tracking (${historyDays}/${DEAL_THRESHOLDS.minHistoryDays}d)`,
+      className: "text-[#64748B] bg-[#F8FAFC]",
+      dot: "bg-[#94A3B8]",
     };
   }
   switch (dealLabel) {
     case "Lowest in 90 days":
       return {
         text: "Lowest in 90 Days",
-        className: "bg-[#0F4C29] text-[#FAF8F3] border-[#0F4C29]",
-        dot: "bg-[#E5C98B]",
+        className: "bg-[#0F2942] text-white",
+        dot: "bg-[#60A5FA]",
       };
     case "Real deal":
       return {
         text: "Real Deal",
-        className: "bg-[#E8F3EC] text-[#14532D] border-[#14532D]/30",
-        dot: "bg-[#14532D]",
+        className: "bg-[#EFF6FF] text-[#1D4ED8]",
+        dot: "bg-[#1D4ED8]",
       };
     case "Below 90-day median":
       return {
         text: "Below 90d Median",
-        className: "bg-[#EBF0F6] text-[#1E3A5F] border-[#1E3A5F]/25",
-        dot: "bg-[#1E3A5F]",
+        className: "bg-[#F1F5F9] text-[#0F2942]",
+        dot: "bg-[#3B82F6]",
       };
     default:
       return {
-        text: "Brand-Claimed Only",
-        className: "bg-[#FAEEE9] text-[#8C3426] border-[#8C3426]/25",
-        dot: "bg-[#8C3426]",
+        text: "Brand-Listed Only",
+        className: "bg-[#FEF2F2] text-[#B91C1C]",
+        dot: "bg-[#B91C1C]",
       };
   }
 }
@@ -57,30 +68,30 @@ export function DealCard({ item }: DealCardProps) {
   const { isSaved, toggle } = useWatchlist();
   const saved = isSaved(item.id);
 
-  const signal = getSignalStyles(item.dealLabel, item.historyDays);
   const isBuildingHistory = item.historyDays < DEAL_THRESHOLDS.minHistoryDays;
+  const signal = getSignalStyles(item.dealLabel, item.historyDays, item.pctBelowOriginal);
   const hasGenuineMedianDiscount = !isBuildingHistory && item.pctBelowMedian > 0;
+  const hasBrandMarkdown = item.originalPriceCents > item.currentPriceCents;
   const estAfterPromo = item.activePromo
     ? computeEstimatedPriceAfterPromo(item.currentPriceCents, item.activePromo)
     : null;
 
   return (
-    <article className="bg-white rounded-lg border border-[#E2DCD0] shadow-[0_1px_2px_rgba(15,29,50,0.04)] hover:border-[#B8924A] transition-colors flex flex-col justify-between p-4 gap-3">
+    <article className="bg-white rounded-xl border border-[#E2E8F0] hover:border-[#93C5FD] transition-colors flex flex-col justify-between p-4 gap-3">
       <div className="flex flex-col gap-3">
-        {/* Top Row: Internal Brand Code + Brand Name + Watchlist + Deal Score */}
+        {/* Top Row: Brand Name + Watchlist + Score */}
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
-            <span
-              className="shrink-0 rounded border border-[#D8D0C0] bg-[#F5F1E8] px-1.5 py-0.5 font-mono text-[10px] font-semibold tracking-wider text-[#0F1D32]"
-              title={`Internal brand code: ${item.brandCode}`}
-            >
-              {item.brandCode}
-            </span>
-            <span className="text-xs font-semibold text-[#3E4C5E] truncate">
+            <span className="text-xs font-semibold text-[#0F2942] truncate">
               {item.brandName}
             </span>
+            {item.subcategory && (
+              <span className="text-[11px] text-[#94A3B8] truncate hidden sm:inline">
+                · {item.subcategory}
+              </span>
+            )}
             {item.dataSource === "demo" && (
-              <span className="shrink-0 rounded bg-[#FEF3C7] px-1 py-0.5 font-mono text-[9px] font-semibold uppercase text-[#92400E]">
+              <span className="shrink-0 rounded bg-[#FEF3C7] px-1.5 py-0.5 text-[10px] font-semibold uppercase text-[#92400E]">
                 Demo
               </span>
             )}
@@ -90,72 +101,64 @@ export function DealCard({ item }: DealCardProps) {
             <button
               type="button"
               onClick={() => toggle(item.id)}
-              className={`rounded border p-1 transition-colors ${
+              className={`rounded-full p-1.5 transition-colors ${
                 saved
-                  ? "bg-[#F7F1E3] border-[#B8924A] text-[#7A5B1F]"
-                  : "bg-white border-[#DDD5C7] text-[#6B7684] hover:text-[#0F1D32]"
+                  ? "bg-[#EFF6FF] text-[#1D4ED8]"
+                  : "text-[#94A3B8] hover:text-[#0F2942] hover:bg-[#F8FAFC]"
               }`}
               title={saved ? "Remove from watchlist" : "Save to watchlist"}
               aria-label={saved ? "Remove from watchlist" : "Save to watchlist"}
             >
-              <Bookmark className={`w-3.5 h-3.5 ${saved ? "fill-[#B8924A]" : ""}`} />
+              <Bookmark className={`w-3.5 h-3.5 ${saved ? "fill-[#1D4ED8]" : ""}`} />
             </button>
 
             <button
               type="button"
               onClick={() => setShowBreakdown((v) => !v)}
-              className={`inline-flex items-center gap-1 rounded border px-2 py-0.5 font-mono text-xs font-semibold tabular-nums transition-colors ${
+              className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold tabular-nums transition-colors ${
                 item.dealScore >= 75
-                  ? "bg-[#E8F3EC] text-[#14532D] border-[#14532D]/30 hover:bg-[#DCECE2]"
-                  : item.dealScore >= 45
-                    ? "bg-[#F7F1E3] text-[#7A5B1F] border-[#B8924A]/40 hover:bg-[#EFE5CE]"
-                    : "bg-[#F3EFE6] text-[#5C6776] border-[#DDD5C7] hover:bg-[#EAE3D5]"
+                  ? "bg-[#EFF6FF] text-[#1D4ED8] hover:bg-[#DBEAFE]"
+                  : "bg-[#F8FAFC] text-[#475569] hover:bg-[#F1F5F9]"
               }`}
-              title="Inspect deterministic 0–100 Deal Score formula breakdown"
+              title="Inspect deterministic 0-100 Deal Score formula breakdown"
             >
-              <span>SCORE {item.dealScore}</span>
-              <Info className="w-3 h-3 opacity-75" />
+              <span>Score {item.dealScore}</span>
+              <Info className="w-3 h-3 opacity-70" />
             </button>
           </div>
         </div>
 
         {/* Deterministic Deal Score Breakdown Drawer */}
         {showBreakdown && (
-          <div className="rounded-md bg-[#0F1D32] text-[#FAF8F3] p-3 font-mono text-[11px] space-y-1.5">
-            <div className="flex items-center justify-between border-b border-white/15 pb-1 text-[#E5C98B]">
-              <span>SCORE BREAKDOWN</span>
-              <span className="font-bold">{item.dealScoreBreakdown.total} / 100</span>
+          <div className="rounded-lg bg-[#0F2942] text-white p-3 text-xs space-y-1.5">
+            <div className="flex items-center justify-between border-b border-white/15 pb-1 text-[#93C5FD] font-semibold">
+              <span>Score Breakdown</span>
+              <span className="tabular-nums">{item.dealScoreBreakdown.total} / 100</span>
             </div>
-            <div className="flex justify-between">
+            <div className="flex justify-between text-[11px]">
               <span className="text-[#CBD5E1]">Below 90d median (max 45)</span>
               <span className="tabular-nums font-semibold">
                 {item.dealScoreBreakdown.belowMedian}
               </span>
             </div>
-            <div className="flex justify-between">
+            <div className="flex justify-between text-[11px]">
               <span className="text-[#CBD5E1]">Below brand-listed (max 20)</span>
               <span className="tabular-nums font-semibold">
                 {item.dealScoreBreakdown.belowOriginal}
               </span>
             </div>
-            <div className="flex justify-between">
+            <div className="flex justify-between text-[11px]">
               <span className="text-[#CBD5E1]">Price-drop recency (max 20)</span>
               <span className="tabular-nums font-semibold">{item.dealScoreBreakdown.recency}</span>
             </div>
-            <div className="flex justify-between">
+            <div className="flex justify-between text-[11px]">
               <span className="text-[#CBD5E1]">Stock &amp; size depth (max 15)</span>
               <span className="tabular-nums font-semibold">{item.dealScoreBreakdown.stock}</span>
             </div>
-            {item.matchedRuleId && (
-              <div className="pt-1 border-t border-white/15 text-[10px] text-[#94A3B8] flex justify-between">
-                <span>Classifier Rule</span>
-                <span>{item.matchedRuleId}</span>
-              </div>
-            )}
           </div>
         )}
 
-        {/* Clickable Product Image / Editorial Silhouette -> /p/[slug] */}
+        {/* Uncropped Full-Fit Product Visual */}
         <Link href={`/p/${item.slug}`} className="block group">
           <GarmentEditorialVisual
             imageUrl={item.imageUrl}
@@ -169,97 +172,82 @@ export function DealCard({ item }: DealCardProps) {
           />
         </Link>
 
-        {/* Signal Badge + Occasion Tags */}
-        <div className="flex flex-wrap items-center gap-1.5">
-          <span
-            className={`inline-flex items-center gap-1.5 rounded px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wide border ${signal.className}`}
-          >
-            <span className={`h-1.5 w-1.5 rounded-full ${signal.dot}`} />
-            {signal.text}
-          </span>
-          {item.occasions.slice(0, 2).map((occ) => (
+        {/* Signal Pill + Title */}
+        <div className="space-y-1.5">
+          <div className="flex flex-wrap items-center gap-2">
             <span
-              key={occ}
-              className="rounded bg-[#F3EFE6] px-1.5 py-0.5 text-[10px] font-medium text-[#4A5568]"
+              className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${signal.className}`}
             >
-              {occ}
+              <span className={`h-1.5 w-1.5 rounded-full ${signal.dot}`} />
+              {signal.text}
             </span>
-          ))}
+            {item.occasions[0] && (
+              <span className="text-[11px] text-[#64748B]">{item.occasions[0]}</span>
+            )}
+          </div>
+
+          <Link href={`/p/${item.slug}`} className="group block">
+            <h3 className="font-serif text-lg font-semibold leading-snug text-[#0F172A] group-hover:text-[#1D4ED8] transition-colors line-clamp-2">
+              {item.name}
+            </h3>
+          </Link>
         </div>
 
-        {/* Clickable Product Title */}
-        <Link href={`/p/${item.slug}`} className="group">
-          <h3 className="font-serif text-lg font-semibold leading-snug text-[#0F1D32] group-hover:text-[#1B365D] group-hover:underline line-clamp-2">
-            {item.name}
-          </h3>
-        </Link>
-
-        {/* Primary Comparison: Own History; Secondary Label: "Brand-listed" */}
-        <div className="grid grid-cols-2 gap-2 rounded-md bg-[#FAF8F3] border border-[#E8E2D6] p-2.5">
+        {/* Clean Open Pricing Row (no nested box) */}
+        <div className="flex items-end justify-between gap-2 pt-0.5">
           <div>
-            <div className="font-mono text-[10px] uppercase tracking-wider text-[#6B7684]">
-              Current Price
-            </div>
-            <div className="flex items-baseline gap-1.5 mt-0.5">
-              <span className="font-mono text-xl font-bold text-[#0F1D32] tabular-nums">
+            <div className="flex items-baseline gap-2">
+              <span className="text-xl font-bold text-[#0F172A] tabular-nums">
                 {formatCurrency(item.currentPriceCents, item.currency)}
               </span>
+              {hasBrandMarkdown && (
+                <span className="text-sm text-[#94A3B8] line-through tabular-nums">
+                  {formatCurrency(item.originalPriceCents, item.currency)}
+                </span>
+              )}
               {hasGenuineMedianDiscount && (
-                <span className="font-mono text-xs font-bold text-[#14532D] tabular-nums">
+                <span className="text-xs font-semibold text-[#1D4ED8] tabular-nums">
                   {formatSignedPct(item.pctBelowMedian)}
                 </span>
               )}
             </div>
-            <div className="font-mono text-[10px] text-[#5C6776] tabular-nums">
+            <div className="text-[11px] text-[#64748B] tabular-nums">
               {isBuildingHistory
-                ? "Building history (<21d)"
-                : `vs. ${formatCurrency(item.median90dCents)} 90d med.`}
+                ? hasBrandMarkdown
+                  ? "Brand-listed markdown · building 21d baseline"
+                  : "Building 21d price baseline"
+                : `vs. ${formatCurrency(item.median90dCents)} 90d median`}
             </div>
           </div>
 
-          <div className="border-l border-[#E2DCD0] pl-2.5 flex flex-col justify-between">
-            <div>
-              <div className="font-mono text-[10px] uppercase tracking-wider text-[#6B7684]">
-                Brand-listed
-              </div>
-              <div className="flex items-baseline gap-1.5 mt-0.5">
-                <span className="font-mono text-sm text-[#6B7684] line-through tabular-nums">
-                  {formatCurrency(item.originalPriceCents, item.currency)}
-                </span>
-              </div>
-            </div>
-            <div className="font-mono text-[10px] text-[#6B7684] tabular-nums">
-              {item.inStock
-                ? `${item.sizes.length} size${item.sizes.length === 1 ? "" : "s"} in stock`
-                : "Sold out"}
-            </div>
+          <div className="text-[11px] text-[#64748B] tabular-nums shrink-0">
+            {item.inStock
+              ? `${item.sizes.length} size${item.sizes.length === 1 ? "" : "s"}`
+              : "Sold out"}
           </div>
         </div>
 
-        {/* Active Brand Checkout Promo (Display Layer Only) */}
+        {/* Active Brand Checkout Promo */}
         {item.activePromo && (
-          <div className="rounded border border-[#14532D]/25 bg-[#E8F3EC] px-2.5 py-1.5 text-[11px] text-[#0F4C29] space-y-0.5">
-            <div className="flex items-center gap-1 font-medium">
-              <Tag className="w-3 h-3 shrink-0" />
-              <span>{formatPromoLine(item.activePromo)}</span>
-            </div>
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[#1D4ED8] pt-1 border-t border-[#F1F5F9]">
+            <Tag className="w-3.5 h-3.5 shrink-0" />
+            <span className="font-medium">{formatPromoLine(item.activePromo)}</span>
             {estAfterPromo !== null && (
-              <div className="font-mono text-[10px] font-bold">
-                Est. after promo: {formatCurrency(estAfterPromo, item.currency)}
-              </div>
+              <span className="font-semibold tabular-nums">
+                (Est. {formatCurrency(estAfterPromo, item.currency)})
+              </span>
             )}
           </div>
         )}
 
         {/* Active Sitewide Sale Neutral Note */}
         {item.activeSaleEvent && (
-          <p className="rounded bg-[#F7F4EC] border border-[#E6E0D4] px-2 py-1 text-[10px] leading-snug text-[#5C6776]">
-            Prices reflect a sitewide sale; compare against price history, not the brand-listed
-            price.
+          <p className="text-[11px] leading-snug text-[#64748B]">
+            Sitewide sale active. Compare against price history, not brand list price.
           </p>
         )}
 
-        {/* 90-Day Price Tape Sparkline */}
+        {/* Mini Price Trend Sparkline */}
         <PriceSparkline
           points={item.sparkline}
           median90dCents={item.median90dCents}
@@ -268,18 +256,15 @@ export function DealCard({ item }: DealCardProps) {
           dealLabel={item.dealLabel}
         />
 
-        {/* Deterministic Template Blurb */}
-        <p className="text-xs leading-relaxed text-[#3E4C5E]">{item.dealBlurb}</p>
-
-        {/* Data-Derived History Summary */}
+        {/* Expandable History Summary */}
         {item.dataNote && (
-          <div className="border-t border-[#EFEAE0] pt-2">
+          <div className="border-t border-[#F1F5F9] pt-2">
             <button
               type="button"
               onClick={() => setShowDataNote((v) => !v)}
-              className="flex items-center justify-between w-full text-left text-[11px] font-semibold text-[#1B365D] hover:text-[#0F1D32]"
+              className="flex items-center justify-between w-full text-left text-xs font-medium text-[#1D4ED8] hover:text-[#0F2942]"
             >
-              <span>Tracked History Summary</span>
+              <span>Price history note</span>
               {showDataNote ? (
                 <ChevronUp className="w-3.5 h-3.5" />
               ) : (
@@ -287,7 +272,7 @@ export function DealCard({ item }: DealCardProps) {
               )}
             </button>
             {showDataNote && (
-              <p className="mt-1.5 font-mono text-[11px] text-[#3E4C5E] leading-relaxed bg-[#F7F4EC] rounded p-2 border-l-2 border-[#B8924A]">
+              <p className="mt-1.5 text-xs text-[#475569] leading-relaxed pl-2.5 border-l-2 border-[#BFDBFE]">
                 {item.dataNote}
               </p>
             )}
@@ -295,37 +280,32 @@ export function DealCard({ item }: DealCardProps) {
         )}
       </div>
 
-      {/* Footer: Freshness Timestamp + Detail Link + Direct-to-Brand Affiliate CTA */}
-      <div className="pt-2 border-t border-[#E8E2D6] space-y-1.5">
-        <div className="flex items-center justify-between gap-2">
-          <div
-            className="flex items-center gap-1 font-mono text-[10px] text-[#6B7684]"
-            title={`Prices last checked ${new Date(item.lastCheckedAt).toLocaleString()} — prices may change on retailer site`}
-          >
-            <Clock className="w-3 h-3 shrink-0" />
-            <span>Checked {formatRelativeTime(item.lastCheckedAt)}</span>
-          </div>
-
-          <div className="flex items-center gap-1.5">
-            <Link
-              href={`/p/${item.slug}`}
-              className="rounded border border-[#D8D0C0] bg-white hover:border-[#0F1D32] px-2.5 py-1.5 text-xs font-semibold text-[#0F1D32] transition-colors"
-            >
-              Chart
-            </Link>
-            <a
-              href={`/go/${item.id}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 rounded bg-[#0F1D32] hover:bg-[#1B365D] px-3 py-1.5 text-xs font-semibold text-[#FAF8F3] transition-colors"
-            >
-              <span>Shop</span>
-              <ArrowUpRight className="w-3.5 h-3.5" />
-            </a>
-          </div>
+      {/* Footer: Freshness Timestamp + Chart + Shop */}
+      <div className="pt-3 border-t border-[#F1F5F9] flex items-center justify-between gap-2">
+        <div
+          className="flex items-center gap-1 text-[11px] text-[#94A3B8]"
+          title={`Last checked ${new Date(item.lastCheckedAt).toLocaleString()}. Prices may change on the retailer's site.`}
+        >
+          <Clock className="w-3 h-3 shrink-0" />
+          <span>{formatRelativeTime(item.lastCheckedAt)}</span>
         </div>
-        <div className="text-[10px] text-[#7A8490] text-right">
-          Direct link · checkout on {item.brandName}&apos;s site
+
+        <div className="flex items-center gap-2">
+          <Link
+            href={`/p/${item.slug}`}
+            className="text-xs font-semibold text-[#475569] hover:text-[#1D4ED8] px-2 py-1 transition-colors"
+          >
+            Chart
+          </Link>
+          <a
+            href={`/go/${item.id}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 rounded-lg bg-[#0F2942] hover:bg-[#1D4ED8] px-3 py-1.5 text-xs font-semibold text-white transition-colors"
+          >
+            <span>Shop</span>
+            <ArrowUpRight className="w-3.5 h-3.5" />
+          </a>
         </div>
       </div>
     </article>

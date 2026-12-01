@@ -66,7 +66,6 @@ export default async function StudentDiscountsPage() {
     unclassifiedCount = Number(countRows[0]?.cnt ?? 0);
   }
 
-  // Ensure any brand with a configured platform not yet verified appears in the honest "Check the brand's site" section
   const verifiedSlugs = new Set(verifiedPromos.map((p) => p.brandSlug));
   for (const b of BRANDS) {
     if (b.studentDiscount && !verifiedSlugs.has(b.slug)) {
@@ -89,7 +88,7 @@ export default async function StudentDiscountsPage() {
   );
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAF8F3] text-[#141A22]">
+    <div className="min-h-screen flex flex-col bg-white text-[#0F172A]">
       <SiteHeader
         source={sql ? "postgres" : "demo-fallback"}
         isDemoData={!sql}
@@ -98,18 +97,16 @@ export default async function StudentDiscountsPage() {
       />
 
       <main className="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
-        <header className="space-y-2 border-b border-[#E2DCD0] pb-6">
-          <div className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-[#7A6338]">
+        <header className="space-y-1.5 border-b border-[#E2E8F0] pb-6">
+          <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#1D4ED8]">
             <GraduationCap className="w-3.5 h-3.5" />
-            Verified Campus Offers
+            Campus Offers
           </div>
-          <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-[#0F1D32]">
+          <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-[#0F172A]">
             Student Discounts
           </h1>
-          <p className="text-sm text-[#4B5869] max-w-2xl leading-relaxed">
-            Only offers manually verified in our database are displayed with discount terms and a
-            verification date. Unverified brand programs are listed below as direct pointers to
-            check on the brand&apos;s website.
+          <p className="text-sm text-[#475569]">
+            Verified campus offers and direct links to student verification programs.
           </p>
         </header>
 
@@ -118,16 +115,11 @@ export default async function StudentDiscountsPage() {
           unverifiedBrands={unverifiedBrands}
         />
 
-        <section className="rounded-lg border border-[#E2DCD0] bg-white p-5 text-xs text-[#4B5869] space-y-1.5">
-          <div className="font-mono text-[11px] uppercase tracking-wider font-semibold text-[#0F1D32]">
-            Independence Disclosure
-          </div>
-          <p>
-            Tape &amp; Tailor is not affiliated with, sponsored by, or endorsed by any listed brand
-            or student verification service. Always confirm current discount terms directly on the
-            retailer&apos;s website.
-          </p>
-        </section>
+        <p className="pt-6 border-t border-[#E2E8F0] text-xs text-[#64748B]">
+          Office Rack is not affiliated with, sponsored by, or endorsed by any listed brand or
+          student verification service. Always confirm current discount terms directly on the
+          retailer&apos;s website.
+        </p>
       </main>
 
       <SiteFooter />

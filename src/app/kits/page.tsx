@@ -31,7 +31,7 @@ export default async function InterviewKitsPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAF8F3] text-[#141A22]">
+    <div className="min-h-screen flex flex-col bg-white text-[#0F172A]">
       <SiteHeader
         source={source}
         isDemoData={source !== "postgres"}
@@ -40,19 +40,16 @@ export default async function InterviewKitsPage() {
       />
 
       <main className="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
-        <header className="space-y-2 border-b border-[#E2DCD0] pb-6">
-          <div className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-[#7A6338]">
+        <header className="space-y-1.5 border-b border-[#E2E8F0] pb-6">
+          <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#1D4ED8]">
             <Briefcase className="w-3.5 h-3.5" />
-            Deterministic Bundle Solver
+            Bundle Builder
           </div>
-          <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-[#0F1D32]">
+          <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-[#0F172A]">
             Interview &amp; Internship Kits
           </h1>
-          <p className="text-sm text-[#4B5869] max-w-2xl leading-relaxed">
-            Built purely from live, in-stock catalog snapshots—zero AI or sponsored picks. Our
-            solver enforces neutral color palettes, leather &amp; tailoring pairing rules, minimum
-            slot formality per tier, max 2 items per brand, and your budget cap. When no compliant
-            item exists, the slot stays open rather than relaxing rules.
+          <p className="text-sm text-[#475569]">
+            Rule-based outfits built from live in-stock inventory by budget, size, and formality.
           </p>
         </header>
 
