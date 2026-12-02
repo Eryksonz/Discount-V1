@@ -58,8 +58,13 @@ export async function GET(request: NextRequest) {
         : "score_desc",
     page: parseNumber(sp.get("page")) ?? 1,
     pageSize: parseNumber(sp.get("pageSize")) ?? 24,
+    shuffleSeed: parseNumber(sp.get("seed")),
   };
 
   const feed = await queryCatalogFeed(params);
-  return NextResponse.json(feed);
+  return NextResponse.json(feed, {
+    headers: {
+      "Cache-Control": "no-store, max-age=0",
+    },
+  });
 }

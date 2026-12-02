@@ -2,9 +2,11 @@ name: Scheduled Price Crawl (Every 6 Hours)
 
 on:
   schedule:
-    # Runs every 6 hours at :17 past the hour (00:17, 06:17, 12:17, 18:17 UTC) to avoid
-    # GitHub Actions' top-of-hour (:00) queue congestion and skipped runs.
-    - cron: "17 */6 * * *"
+    # Hourly off-peak heartbeat (:23) gated by Neon crawl_runs in crawler/should-run.ts:
+    # - Fast Shopify brands only crawl once >= 5.5h have elapsed (effective 6-hour cadence)
+    # - Sitemap/JSON-LD brands only crawl once >= 23h have elapsed (effective daily cadence)
+    # This makes the 6-hour refresh resilient to GitHub Actions dropping individual cron ticks.
+    - cron: "23 * * * *"
   workflow_dispatch:
     inputs:
       brand:
@@ -61,7 +63,15 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Check crawl cadence gate
+        id: gate
+        if: github.event_name != 'workflow_dispatch'
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: npx tsx crawler/should-run.ts >> "$GITHUB_OUTPUT"
+
       - name: Run standalone TypeScript crawler
+        if: github.event_name == 'workflow_dispatch' || steps.gate.outputs.RUN_SHOPIFY == 'true' || steps.gate.outputs.RUN_SITEMAP == 'true'
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           CRAWLER_CONTACT_EMAIL: ${{ secrets.CRAWLER_CONTACT_EMAIL }}
@@ -98,18 +108,17 @@ jobs:
             MODE="${{ github.event.inputs.mode || 'manual' }}"
             npx tsx crawler/run.ts $BRAND_ARG --mode=$MODE $OFFSET_ARG $MAX_ARG $FORCE_ARG $SKIP_ARG
           else
-            # Every 6 hours: fast Shopify catalog check across all 25 active Shopify brands.
-            # Once daily at 06:00 UTC: also run a capped incremental sitemap pass for the 5 JSON-LD brands
-            # so the scheduled job always finishes comfortably within the 35m timeout.
             SHOPIFY_BRANDS="faherty,bonobos,holderness-bourne,greyson,state-and-liberty,twillory,meermin,grant-stone,shibumi-firenze,trickers,untuckit,southern-tide,collars-and-co,ledbury,b-draddy,criquet,gh-bass,thursday-boots,marine-layer,duck-head,taylor-stitch,linksoul,stitch-golf,bad-birdie,beckett-simonon"
-            npx tsx crawler/run.ts --brand=$SHOPIFY_BRANDS --mode=baseline
-            UTC_HOUR=$(date -u +%H)
-            if [ "$UTC_HOUR" = "06" ] || [ "$UTC_HOUR" = "07" ]; then
+            if [ "${{ steps.gate.outputs.RUN_SHOPIFY }}" = "true" ]; then
+              npx tsx crawler/run.ts --brand=$SHOPIFY_BRANDS --mode=baseline
+            fi
+            if [ "${{ steps.gate.outputs.RUN_SITEMAP }}" = "true" ]; then
               npx tsx crawler/run.ts --brand=brooks-brothers,vineyard-vines,rhoback,johnnie-o,rm-williams --mode=baseline --max=120
             fi
           fi
 
       - name: Evaluate price-drop alerts (no-op when ALERTS_MODE=local)
+        if: github.event_name == 'workflow_dispatch' || steps.gate.outputs.RUN_SHOPIFY == 'true' || steps.gate.outputs.RUN_SITEMAP == 'true'
         env:
           ALERTS_MODE: ${{ vars.ALERTS_MODE || 'local' }}
           DATABASE_URL: ${{ secrets.DATABASE_URL }}

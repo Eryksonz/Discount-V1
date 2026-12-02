@@ -243,7 +243,7 @@ export const BRANDS: readonly BrandConfig[] = [
     affiliate: { network: "rakuten", active: false },
     crawler: {
       preferredMethods: ["shopify-json", "json-ld"],
-      rateLimitMs: 2000,
+      rateLimitMs: 3000,
       sitemapUrls: ["https://bonobos.com/sitemap.xml"],
       salePaths: ["/shop/final-sale"],
       shopifyCollections: [],

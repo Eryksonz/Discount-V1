@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Search, SlidersHorizontal, X, RotateCcw, AlertTriangle } from "lucide-react";
+import { Search, Shuffle, SlidersHorizontal, X, RotateCcw, AlertTriangle } from "lucide-react";
 import { BRANDS } from "@config/brands";
 import { OCCASIONS, PRODUCT_CATEGORIES } from "@config/categories";
 import type { CatalogFeedResponse } from "@/lib/catalog/repository";
@@ -32,14 +32,18 @@ export function DealFeedClient({ initialData }: DealFeedClientProps) {
   const [signal, setSignal] = useState<SignalFilter>("all");
   const [inStockOnly, setInStockOnly] = useState(true);
   const [sort, setSort] = useState<SortOption>("score_desc");
+  const [shuffleSeed, setShuffleSeed] = useState<number>(initialData.shuffleSeed ?? 1);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(24);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const [nowTick, setNowTick] = useState(() => Date.now());
 
   const isFirstRender = useRef(true);
   const abortRef = useRef<AbortController | null>(null);
+  const lastFetchedAtRef = useRef<number>(Date.now());
 
-  const fetchFeed = useCallback(async () => {
+  const fetchFeed = useCallback(async (opts?: { silent?: boolean }) => {
+    const silent = Boolean(opts?.silent);
     abortRef.current?.abort();
     const controller = new AbortController();
     abortRef.current = controller;
@@ -55,24 +59,28 @@ export function DealFeedClient({ initialData }: DealFeedClientProps) {
     if (signal !== "all") params.set("signal", signal);
     if (inStockOnly) params.set("inStockOnly", "true");
     params.set("sort", sort);
+    params.set("seed", String(shuffleSeed));
     params.set("page", String(page));
     params.set("pageSize", String(pageSize));
 
-    setLoading(true);
+    if (!silent) setLoading(true);
     try {
       const res = await fetch(`/api/products?${params.toString()}`, {
         signal: controller.signal,
+        cache: "no-store",
       });
       if (res.ok) {
         const json: CatalogFeedResponse = await res.json();
         setData(json);
+        lastFetchedAtRef.current = Date.now();
+        setNowTick(Date.now());
       }
     } catch (err) {
       if ((err as Error).name !== "AbortError") {
         console.error("Failed to fetch deal feed:", err);
       }
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, [
     query,
@@ -85,6 +93,7 @@ export function DealFeedClient({ initialData }: DealFeedClientProps) {
     signal,
     inStockOnly,
     sort,
+    shuffleSeed,
     page,
     pageSize,
   ]);
@@ -98,6 +107,32 @@ export function DealFeedClient({ initialData }: DealFeedClientProps) {
       void fetchFeed();
     }, 180);
     return () => clearTimeout(timer);
+  }, [fetchFeed]);
+
+  // Silently refresh live prices when returning to an open tab (>= 2m idle) or every 10m while visible,
+  // and keep the relative "Updated Xm ago" label ticking every 60s.
+  useEffect(() => {
+    const refreshIfStale = (minAgeMs: number) => {
+      if (document.visibilityState !== "visible") return;
+      if (Date.now() - lastFetchedAtRef.current >= minAgeMs) {
+        void fetchFeed({ silent: true });
+      }
+    };
+
+    const onVisibilityOrFocus = () => refreshIfStale(2 * 60 * 1000);
+    document.addEventListener("visibilitychange", onVisibilityOrFocus);
+    window.addEventListener("focus", onVisibilityOrFocus);
+
+    const interval = setInterval(() => {
+      setNowTick(Date.now());
+      refreshIfStale(10 * 60 * 1000);
+    }, 60 * 1000);
+
+    return () => {
+      document.removeEventListener("visibilitychange", onVisibilityOrFocus);
+      window.removeEventListener("focus", onVisibilityOrFocus);
+      clearInterval(interval);
+    };
   }, [fetchFeed]);
 
   const toggleItem = (list: string[], value: string, setter: (v: string[]) => void) => {
@@ -430,12 +465,26 @@ export function DealFeedClient({ initialData }: DealFeedClientProps) {
                   }}
                   className="h-9 w-full md:w-auto rounded-sm border border-[#CBD5E1] bg-white px-3 text-xs font-semibold text-[#0F172A] focus:border-[#1D4ED8] focus:outline-none"
                 >
-                  <option value="score_desc">Best Match / Score</option>
+                  <option value="score_desc">Featured Mix</option>
                   <option value="discount_desc">Biggest Discount</option>
                   <option value="newest_drop">Newest Price Drop</option>
                   <option value="price_asc">Price (Low to High)</option>
                   <option value="price_desc">Price (High to Low)</option>
                 </select>
+                {sort === "score_desc" && !query.trim() && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPage(1);
+                      setShuffleSeed(Math.floor(Math.random() * 1_000_000) + 1);
+                    }}
+                    title="Shuffle top officewear picks"
+                    className="h-9 inline-flex items-center gap-1.5 rounded-sm border border-[#CBD5E1] bg-white hover:border-[#2563EB] hover:text-[#1D4ED8] px-3 text-xs font-semibold text-[#334155] transition-colors shrink-0"
+                  >
+                    <Shuffle className="w-3.5 h-3.5" />
+                    <span className="hidden sm:inline">Shuffle</span>
+                  </button>
+                )}
               </div>
             </div>
           </div>
@@ -506,7 +555,7 @@ export function DealFeedClient({ initialData }: DealFeedClientProps) {
               ) : (
                 <span>
                   <strong className="text-[#0F172A]">{data.totalMatched.toLocaleString()}</strong>{" "}
-                  styles · Updated {formatRelativeTime(data.marketStats.lastCheckedAt)}
+                  styles · Updated {formatRelativeTime(data.marketStats.lastCheckedAt, new Date(nowTick))}
                 </span>
               )}
               <select

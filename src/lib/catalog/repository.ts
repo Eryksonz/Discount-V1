@@ -19,6 +19,8 @@ export interface CatalogQueryParams {
   sort?: "score_desc" | "discount_desc" | "price_asc" | "price_desc" | "newest_drop";
   page?: number;
   pageSize?: number;
+  /** Per-refresh seed for the default Featured Mix discovery shuffle */
+  shuffleSeed?: number;
 }
 
 export interface ProductFeedItem {
@@ -110,6 +112,7 @@ export interface CatalogFeedResponse {
   unclassifiedCount: number;
   page: number;
   pageSize: number;
+  shuffleSeed?: number;
   queryDurationMs?: number;
   searchInterpretation?: string | null;
   activeSaleEvents: ActiveSaleEvent[];
@@ -447,6 +450,33 @@ export async function queryCatalogFeed(
 
       const whereSql = whereClauses.join(" AND ");
 
+      const useFeaturedShuffle =
+        !q &&
+        (!params.sort || params.sort === "score_desc") &&
+        typeof params.shuffleSeed === "number" &&
+        Number.isFinite(params.shuffleSeed);
+
+      let discoveryBaseExpr = "0::double precision";
+      if (useFeaturedShuffle) {
+        const safeSeed = Math.abs(Math.trunc(params.shuffleSeed!)) % 1_000_000_000;
+        // Research-backed young-professional officewear priority + real markdown/drop signals + seeded jitter
+        discoveryBaseExpr = `(
+          (p.deal_score * 0.45)
+          + CASE
+              WHEN p.category IN ('quarter-zips-pullovers', 'dress-shirts-ocbds', 'chinos-dress-pants', 'performance-trousers') THEN 22.0
+              WHEN p.category = 'shoes-belts' AND p.subcategory IN ('Penny Loafer', 'Oxford Dress Shoe', 'Derby / Monk Strap') THEN 22.0
+              WHEN p.category IN ('polos', 'blazers-sport-coats', 'suits') THEN 15.0
+              ELSE 4.0
+            END
+          + CASE WHEN p.original_price_cents > p.current_price_cents THEN 16.0 ELSE 0.0 END
+          + CASE WHEN p.pct_below_original >= 25 OR p.pct_below_median >= 15 THEN 8.0 ELSE 0.0 END
+          + CASE WHEN p.last_price_change_cents < 0 AND p.last_price_change_at >= NOW() - INTERVAL '7 days' THEN 14.0 ELSE 0.0 END
+          + CASE WHEN p.image_url IS NOT NULL AND p.image_url <> '' THEN 6.0 ELSE 0.0 END
+          + CASE WHEN jsonb_typeof(p.sizes) = 'array' AND jsonb_array_length(p.sizes) >= 3 THEN 4.0 ELSE 0.0 END
+          + (((hashtext(p.id || ':${safeSeed}')::bigint & 2147483647)::double precision / 2147483647.0) * 26.0)
+        )`;
+      }
+
       let orderBySql = `p.deal_score DESC, p.pct_below_median DESC, p.id ASC`;
       switch (params.sort) {
         case "discount_desc":
@@ -465,7 +495,9 @@ export async function queryCatalogFeed(
         default:
           orderBySql = q
             ? `p._search_rank DESC, p.deal_score DESC, p.pct_below_median DESC, p.pct_below_original DESC`
-            : `p.deal_score DESC, p.pct_below_median DESC, p.pct_below_original DESC, p.id ASC`;
+            : useFeaturedShuffle
+              ? `(p._discovery_base - ((p._brand_rank - 1) * 14.0)) DESC, p.deal_score DESC, p.id ASC`
+              : `p.deal_score DESC, p.pct_below_median DESC, p.pct_below_original DESC, p.id ASC`;
           break;
       }
 
@@ -488,7 +520,8 @@ export async function queryCatalogFeed(
              SELECT
                p.*,
                COALESCE(NULLIF(p.style_key, ''), lower(trim(p.name))) AS _style_key,
-               (${searchRankExpr})::double precision AS _search_rank
+               (${searchRankExpr})::double precision AS _search_rank,
+               (${discoveryBaseExpr})::double precision AS _discovery_base
              FROM products p
              WHERE ${whereSql}
            ),
@@ -509,10 +542,19 @@ export async function queryCatalogFeed(
                    m.id ASC
                ) AS _style_rn
              FROM matched m
+           ),
+           ranked AS (
+             SELECT
+               d.*,
+               ROW_NUMBER() OVER (
+                 PARTITION BY d.brand_slug
+                 ORDER BY d._discovery_base DESC, d.deal_score DESC, d.id ASC
+               ) AS _brand_rank
+             FROM deduped d
+             WHERE d._style_rn = 1
            )
            SELECT p.*
-           FROM deduped p
-           WHERE p._style_rn = 1
+           FROM ranked p
            ORDER BY ${orderBySql}
            LIMIT ${limitRef} OFFSET ${offsetRef}`,
           [...bindValues, pageSize, offset] as never[]
@@ -745,6 +787,7 @@ export async function queryCatalogFeed(
         unclassifiedCount: Number(summary?.unclassified_count ?? 0),
         page,
         pageSize,
+        shuffleSeed: params.shuffleSeed,
         queryDurationMs: Date.now() - t0,
         searchInterpretation: parsedQuery?.interpretation ?? null,
         activeSaleEvents,
