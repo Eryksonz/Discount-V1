@@ -2,10 +2,9 @@ name: Scheduled Price Crawl (Every 6 Hours)
 
 on:
   schedule:
-    # Runs every 6 hours (00:00, 06:00, 12:00, 18:00 UTC) for fast Shopify brands (faherty, bonobos),
-    # plus incremental sitemap brands (brooks-brothers, vineyard-vines) once daily on the 06:00 UTC tick.
-    # Free tier budget: ~1,440 min/mo on a private repo (<2,000 free min/mo), or unlimited $0 on a public repo.
-    - cron: "0 */6 * * *"
+    # Runs every 6 hours at :17 past the hour (00:17, 06:17, 12:17, 18:17 UTC) to avoid
+    # GitHub Actions' top-of-hour (:00) queue congestion and skipped runs.
+    - cron: "17 */6 * * *"
   workflow_dispatch:
     inputs:
       brand:
@@ -105,7 +104,7 @@ jobs:
             SHOPIFY_BRANDS="faherty,bonobos,holderness-bourne,greyson,state-and-liberty,twillory,meermin,grant-stone,shibumi-firenze,trickers,untuckit,southern-tide,collars-and-co,ledbury,b-draddy,criquet,gh-bass,thursday-boots,marine-layer,duck-head,taylor-stitch,linksoul,stitch-golf,bad-birdie,beckett-simonon"
             npx tsx crawler/run.ts --brand=$SHOPIFY_BRANDS --mode=baseline
             UTC_HOUR=$(date -u +%H)
-            if [ "$UTC_HOUR" = "06" ]; then
+            if [ "$UTC_HOUR" = "06" ] || [ "$UTC_HOUR" = "07" ]; then
               npx tsx crawler/run.ts --brand=brooks-brothers,vineyard-vines,rhoback,johnnie-o,rm-williams --mode=baseline --max=120
             fi
           fi
